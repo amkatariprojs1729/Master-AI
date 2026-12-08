@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidTeachingMode(mode) {
+      return mode in ['BEGINNER', 'DEEP_LEARNING', 'SOCRATIC', 'EXAM', 'PRACTICAL', 'REVISION', 'ADVANCED'];
+    }
+
+    function isValidMasteryState(state) {
+      return state in ['NOT_STARTED', 'LEARNING', 'PRACTISING', 'NEEDS_REVISION', 'PROVISIONAL_MASTERY', 'MASTERED'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.primaryFocus in ['MASTERY', 'EXAM', 'BOTH'] &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 480 &&
+             isValidTeachingMode(data.preferredTeachingMode) &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             (!('lastStudyDate' in data) || (data.lastStudyDate is string && data.lastStudyDate.size() <= 16)) &&
+             data.totalStudyMinutes is int && data.totalStudyMinutes >= 0 && data.totalStudyMinutes <= 1000000 &&
+             data.onboardingDone is bool;
+    }
+
+    function isValidJourney(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.mode in ['MASTERY', 'EXAM'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.subjectOrExam is string && data.subjectOrExam.size() >= 1 && data.subjectOrExam.size() <= 120 &&
+             data.currentLevel is string && data.currentLevel.size() >= 1 && data.currentLevel.size() <= 60 &&
+             data.goalSummary is string && data.goalSummary.size() <= 300 &&
+             data.examDateLabel is string && data.examDateLabel.size() <= 40 &&
+             data.targetScoreLabel is string && data.targetScoreLabel.size() <= 60 &&
+             data.dailyHours is number && data.dailyHours >= 0.25 && data.dailyHours <= 16.0 &&
+             data.negativeMarkingRatio is number && data.negativeMarkingRatio >= 0.0 && data.negativeMarkingRatio <= 1.0 &&
+             data.readinessScore is int && data.readinessScore >= 0 && data.readinessScore <= 100 &&
+             data.masteryPercent is int && data.masteryPercent >= 0 && data.masteryPercent <= 100 &&
+             data.totalTopics is int && data.totalTopics >= 0 && data.totalTopics <= 200 &&
+             data.masteredTopics is int && data.masteredTopics >= 0 && data.masteredTopics <= 200 &&
+             data.activeTopicId is string && data.activeTopicId.size() <= 128;
+    }
+
+    function isValidTopic(data, journeyId) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.journeyId is string && data.journeyId == journeyId &&
+             data.chapterIndex is int && data.chapterIndex >= 0 && data.chapterIndex <= 100 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 120 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 200 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.summary is string && data.summary.size() <= 500 &&
+             isValidStringList(data.objectives, 10) &&
+             isValidStringList(data.prerequisiteTitles, 10) &&
+             data.estimatedMinutes is int && data.estimatedMinutes >= 5 && data.estimatedMinutes <= 600 &&
+             isValidMasteryState(data.masteryState) &&
+             data.retentionScore is number && data.retentionScore >= 0.0 && data.retentionScore <= 1.0 &&
+             data.accuracyPercent is int && data.accuracyPercent >= 0 && data.accuracyPercent <= 100 &&
+             data.attemptsCount is int && data.attemptsCount >= 0 && data.attemptsCount <= 1000 &&
+             data.hintsUsedTotal is int && data.hintsUsedTotal >= 0 && data.hintsUsedTotal <= 1000 &&
+             data.consecutivePasses is int && data.consecutivePasses >= 0 && data.consecutivePasses <= 100 &&
+             data.lastMisconception is string && data.lastMisconception.size() <= 400 &&
+             data.nextReviewAtMs is int && data.nextReviewAtMs >= 0 &&
+             data.cachedLessonJson is string && data.cachedLessonJson.size() <= 25000;
+    }
+
+    function isValidMessage(data, journeyId) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.journeyId is string && data.journeyId == journeyId &&
+             data.topicId is string && data.topicId.size() <= 128 &&
+             data.topicTitle is string && data.topicTitle.size() <= 120 &&
+             data.role in ['USER', 'MODEL'] &&
+             isValidTeachingMode(data.teachingMode) &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 15000;
+    }
+
+    function isValidAttempt(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             isValidId(data.journeyId) &&
+             data.journeyTitle is string && data.journeyTitle.size() >= 1 && data.journeyTitle.size() <= 120 &&
+             data.topicId is string && data.topicId.size() <= 128 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 120 &&
+             data.assessmentType in ['DIAGNOSTIC', 'TOPIC_CHECK', 'RETENTION_CHECK', 'MOCK_EXAM'] &&
+             data.score is number && data.score >= 0.0 && data.score <= 1000.0 &&
+             data.maxScore is number && data.maxScore >= 1.0 && data.maxScore <= 1000.0 &&
+             data.accuracyPercent is int && data.accuracyPercent >= 0 && data.accuracyPercent <= 100 &&
+             data.hintsUsed is int && data.hintsUsed >= 0 && data.hintsUsed <= 100 &&
+             data.timeSpentSeconds is int && data.timeSpentSeconds >= 0 && data.timeSpentSeconds <= 36000 &&
+             isValidStringList(data.misconceptions, 10) &&
+             data.feedbackSummary is string && data.feedbackSummary.size() <= 2000 &&
+             data.aiGeneratedLabel is string && data.aiGeneratedLabel.size() >= 1 && data.aiGeneratedLabel.size() <= 80;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'primaryFocus', 'dailyGoalMinutes', 'preferredTeachingMode', 'streakDays', 'totalStudyMinutes', 'onboardingDone', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'primaryFocus', 'dailyGoalMinutes', 'preferredTeachingMode', 'streakDays', 'lastStudyDate', 'totalStudyMinutes', 'onboardingDone', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'primaryFocus', 'dailyGoalMinutes', 'preferredTeachingMode', 'streakDays', 'lastStudyDate', 'totalStudyMinutes', 'onboardingDone', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /journeys/{journeyId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(journeyId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(journeyId) &&
+                         incoming().keys().hasAll(['userId', 'mode', 'title', 'subjectOrExam', 'currentLevel', 'goalSummary', 'examDateLabel', 'targetScoreLabel', 'dailyHours', 'negativeMarkingRatio', 'readinessScore', 'masteryPercent', 'totalTopics', 'masteredTopics', 'activeTopicId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mode', 'title', 'subjectOrExam', 'currentLevel', 'goalSummary', 'examDateLabel', 'targetScoreLabel', 'dailyHours', 'negativeMarkingRatio', 'readinessScore', 'masteryPercent', 'totalTopics', 'masteredTopics', 'activeTopicId', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidJourney(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(journeyId) &&
+                         isValidJourney(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().mode == existing().mode &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'currentLevel', 'goalSummary', 'examDateLabel', 'targetScoreLabel', 'dailyHours', 'negativeMarkingRatio', 'readinessScore', 'masteryPercent', 'totalTopics', 'masteredTopics', 'activeTopicId', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(journeyId);
+
+        match /topics/{topicId} {
+          allow get: if isOwner(userId) && isValidId(userId) && isValidId(journeyId) && isValidId(topicId);
+          allow list: if isOwner(userId) && isValidId(journeyId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(userId) &&
+                           isValidId(journeyId) &&
+                           isValidId(topicId) &&
+                           incoming().keys().hasAll(['userId', 'journeyId', 'chapterIndex', 'chapterTitle', 'orderIndex', 'title', 'summary', 'objectives', 'prerequisiteTitles', 'estimatedMinutes', 'masteryState', 'retentionScore', 'accuracyPercent', 'attemptsCount', 'hintsUsedTotal', 'consecutivePasses', 'lastMisconception', 'nextReviewAtMs', 'cachedLessonJson', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'journeyId', 'chapterIndex', 'chapterTitle', 'orderIndex', 'title', 'summary', 'objectives', 'prerequisiteTitles', 'estimatedMinutes', 'masteryState', 'retentionScore', 'accuracyPercent', 'attemptsCount', 'hintsUsedTotal', 'consecutivePasses', 'lastMisconception', 'nextReviewAtMs', 'cachedLessonJson', 'createdAt', 'updatedAt']) &&
+                           incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           isValidTopic(incoming(), journeyId) &&
+                           (exists(/databases/$(database)/documents/users/$(userId)/journeys/$(journeyId)) ||
+                            existsAfter(/databases/$(database)/documents/users/$(userId)/journeys/$(journeyId)));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(userId) &&
+                           isValidId(journeyId) &&
+                           isValidId(topicId) &&
+                           isValidTopic(incoming(), journeyId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().journeyId == existing().journeyId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['masteryState', 'retentionScore', 'accuracyPercent', 'attemptsCount', 'hintsUsedTotal', 'consecutivePasses', 'lastMisconception', 'nextReviewAtMs', 'cachedLessonJson', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(userId) && isValidId(journeyId) && isValidId(topicId);
+        }
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(userId) && isValidId(journeyId) && isValidId(messageId);
+          allow list: if isOwner(userId) && isValidId(journeyId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(userId) &&
+                           isValidId(journeyId) &&
+                           isValidId(messageId) &&
+                           incoming().keys().hasAll(['userId', 'journeyId', 'topicId', 'topicTitle', 'role', 'teachingMode', 'content', 'createdAt']) &&
+                           incoming().keys().hasOnly(['userId', 'journeyId', 'topicId', 'topicTitle', 'role', 'teachingMode', 'content', 'createdAt']) &&
+                           incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                           isValidMessage(incoming(), journeyId) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/journeys/$(journeyId));
+
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(userId) && isValidId(journeyId) && isValidId(messageId);
+        }
+      }
+
+      match /attempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll(['userId', 'journeyId', 'journeyTitle', 'topicId', 'topicTitle', 'assessmentType', 'score', 'maxScore', 'accuracyPercent', 'hintsUsed', 'timeSpentSeconds', 'misconceptions', 'feedbackSummary', 'aiGeneratedLabel', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'journeyId', 'journeyTitle', 'topicId', 'topicTitle', 'assessmentType', 'score', 'maxScore', 'accuracyPercent', 'hintsUsed', 'timeSpentSeconds', 'misconceptions', 'feedbackSummary', 'aiGeneratedLabel', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidAttempt(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/journeys/$(incoming().journeyId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+      }
+    }
+  }
+}

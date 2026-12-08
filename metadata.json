@@ -1,0 +1,8 @@
+{
+  "name": "Master AI",
+  "description": "I want an app which is an Ai agent which helps a person to master whatever they are doing and also I want them to to be able to crack any exams by mastering their subjects step by step",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

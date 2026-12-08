@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "LearnerProfile": {
+      "title": "LearnerProfile",
+      "description": "Persistent learner preferences, study goals, and streak telemetry for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the learner." },
+        "displayName": { "type": "string", "description": "Learner display name." },
+        "email": { "type": "string", "description": "Learner Google email." },
+        "primaryFocus": { "type": "string", "enum": ["MASTERY", "EXAM", "BOTH"], "description": "Primary learning mode preference." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes." },
+        "preferredTeachingMode": {
+          "type": "string",
+          "enum": ["BEGINNER", "DEEP_LEARNING", "SOCRATIC", "EXAM", "PRACTICAL", "REVISION", "ADVANCED"],
+          "description": "Default AI Tutor teaching mode."
+        },
+        "streakDays": { "type": "integer", "description": "Active consecutive study days." },
+        "lastStudyDate": { "type": "string", "description": "Local calendar date (yyyy-MM-dd) of last completed task or mock exam." },
+        "totalStudyMinutes": { "type": "integer", "description": "Cumulative study minutes logged." },
+        "onboardingDone": { "type": "boolean", "description": "Whether initial calibration was completed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "displayName", "email", "primaryFocus", "dailyGoalMinutes", "preferredTeachingMode", "streakDays", "totalStudyMinutes", "onboardingDone", "createdAt", "updatedAt"]
+    },
+    "LearningJourney": {
+      "title": "LearningJourney",
+      "description": "A subject mastery or exam preparation roadmap owned by the learner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["MASTERY", "EXAM"] },
+        "title": { "type": "string" },
+        "subjectOrExam": { "type": "string" },
+        "currentLevel": { "type": "string" },
+        "goalSummary": { "type": "string" },
+        "examDateLabel": { "type": "string" },
+        "targetScoreLabel": { "type": "string" },
+        "dailyHours": { "type": "number" },
+        "negativeMarkingRatio": { "type": "number" },
+        "readinessScore": { "type": "integer" },
+        "masteryPercent": { "type": "integer" },
+        "totalTopics": { "type": "integer" },
+        "masteredTopics": { "type": "integer" },
+        "activeTopicId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "title", "subjectOrExam", "currentLevel", "goalSummary", "examDateLabel", "targetScoreLabel", "dailyHours", "negativeMarkingRatio", "readinessScore", "masteryPercent", "totalTopics", "masteredTopics", "activeTopicId", "createdAt", "updatedAt"]
+    },
+    "RoadmapTopic": {
+      "title": "RoadmapTopic",
+      "description": "A single prerequisite-ordered topic within a learning journey with mastery evidence and retention scheduling.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "journeyId": { "type": "string" },
+        "chapterIndex": { "type": "integer" },
+        "chapterTitle": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "objectives": { "type": "array" },
+        "prerequisiteTitles": { "type": "array" },
+        "estimatedMinutes": { "type": "integer" },
+        "masteryState": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "LEARNING", "PRACTISING", "NEEDS_REVISION", "PROVISIONAL_MASTERY", "MASTERED"]
+        },
+        "retentionScore": { "type": "number" },
+        "accuracyPercent": { "type": "integer" },
+        "attemptsCount": { "type": "integer" },
+        "hintsUsedTotal": { "type": "integer" },
+        "consecutivePasses": { "type": "integer" },
+        "lastMisconception": { "type": "string" },
+        "nextReviewAtMs": { "type": "integer" },
+        "cachedLessonJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "journeyId", "chapterIndex", "chapterTitle", "orderIndex", "title", "summary", "objectives", "prerequisiteTitles", "estimatedMinutes", "masteryState", "retentionScore", "accuracyPercent", "attemptsCount", "hintsUsedTotal", "consecutivePasses", "lastMisconception", "nextReviewAtMs", "cachedLessonJson", "createdAt", "updatedAt"]
+    },
+    "TutorMessage": {
+      "title": "TutorMessage",
+      "description": "A conversational message exchanged with the AI Tutor inside a learning journey.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "journeyId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "teachingMode": {
+          "type": "string",
+          "enum": ["BEGINNER", "DEEP_LEARNING", "SOCRATIC", "EXAM", "PRACTICAL", "REVISION", "ADVANCED"]
+        },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "journeyId", "topicId", "topicTitle", "role", "teachingMode", "content", "createdAt"]
+    },
+    "AssessmentAttempt": {
+      "title": "AssessmentAttempt",
+      "description": "Evidence record of a diagnostic, topic check, retention check, or timed mock exam attempt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "journeyId": { "type": "string" },
+        "journeyTitle": { "type": "string" },
+        "topicId": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "assessmentType": { "type": "string", "enum": ["DIAGNOSTIC", "TOPIC_CHECK", "RETENTION_CHECK", "MOCK_EXAM"] },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "accuracyPercent": { "type": "integer" },
+        "hintsUsed": { "type": "integer" },
+        "timeSpentSeconds": { "type": "integer" },
+        "misconceptions": { "type": "array" },
+        "feedbackSummary": { "type": "string" },
+        "aiGeneratedLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "journeyId", "journeyTitle", "topicId", "topicTitle", "assessmentType", "score", "maxScore", "accuracyPercent", "hintsUsed", "timeSpentSeconds", "misconceptions", "feedbackSummary", "aiGeneratedLabel", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/LearnerProfile" },
+      "description": "Learner profile document isolated per authenticated UID."
+    },
+    "/users/{userId}/journeys/{journeyId}": {
+      "schema": { "$ref": "#/entities/LearningJourney" },
+      "description": "Subject mastery and exam prep journeys owned by the learner."
+    },
+    "/users/{userId}/journeys/{journeyId}/topics/{topicId}": {
+      "schema": { "$ref": "#/entities/RoadmapTopic" },
+      "description": "Roadmap topics, mastery evidence, and retention schedule for a journey."
+    },
+    "/users/{userId}/journeys/{journeyId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TutorMessage" },
+      "description": "Context-aware AI Tutor conversation messages for a journey."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/AssessmentAttempt" },
+      "description": "Immutable assessment and mock exam evidence history for the learner."
+    }
+  }
+}
