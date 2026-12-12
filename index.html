@@ -408,7 +408,7 @@
     .rule-list li strong { color: var(--primary); }
 
     /* Studio */
-    .studio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .studio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .studio-card { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-lg); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
 
     /* Footer */
@@ -663,29 +663,6 @@
       border-radius: var(--radius-sm);
       box-shadow: var(--shadow-sm);
       background: #FAF6EE;
-    }
-    .voice-orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0; }
-    .voice-orb {
-      width: 112px;
-      height: 112px;
-      border-radius: 999px;
-      background: radial-gradient(circle at 35% 35%, var(--secondary), var(--primary));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--on-primary);
-      font-size: 2rem;
-      box-shadow: 0 0 0 0 rgba(27, 77, 62, 0.35);
-      transition: transform 0.25s ease;
-    }
-    .voice-orb.active {
-      animation: orbPulse 1.4s infinite ease-in-out;
-      transform: scale(1.06);
-    }
-    @keyframes orbPulse {
-      0% { box-shadow: 0 0 0 0 rgba(200, 125, 50, 0.55); }
-      70% { box-shadow: 0 0 0 22px rgba(200, 125, 50, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(200, 125, 50, 0); }
     }
     .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
     .video-card {
@@ -979,8 +956,8 @@
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">Multimodal Studio</div>
-          <h2>Visual diagrams, voice coaching &amp; concept explainers</h2>
-          <p>Beyond text tutoring, Master AI pairs structured roadmaps with visual study aids, Socratic oral drills, and video explainers.</p>
+          <h2>Visual diagrams &amp; concept explainers</h2>
+          <p>Beyond text tutoring, Master AI pairs structured roadmaps with visual study aids and video explainers.</p>
         </div>
 
         <div class="studio-grid">
@@ -988,12 +965,6 @@
             <h3>Visual Diagram &amp; Image Studio</h3>
             <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Generate or edit custom study visuals, mind maps, and mnemonic illustrations in 1:1, 16:9, or 9:16 aspect ratios.</p>
             <span class="studio-launch-link">Launch Diagram Studio &rarr;</span>
-          </article>
-
-          <article class="studio-card" data-studio-tab="voice" tabindex="0" role="button">
-            <h3>Live Voice Tutor</h3>
-            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Real-time conversational oral drills and Socratic voice practice across four distinct voices: <strong>Aoede</strong>, <strong>Puck</strong>, <strong>Charon</strong>, and <strong>Kore</strong>.</p>
-            <span class="studio-launch-link">Start Voice Session &rarr;</span>
           </article>
 
           <article class="studio-card" data-studio-tab="video" tabindex="0" role="button">
@@ -1187,7 +1158,7 @@
         <button class="btn btn-outline btn-sm" id="studioCloseBtn" type="button">&larr; Back</button>
         <div>
           <h2 id="studioOverlayTitle">Multimodal Studio</h2>
-          <div style="font-size:0.8rem; color:var(--muted);">Visual Diagrams &bull; Live Voice Coaching &bull; Explainer Clips &amp; Trusted HD Videos</div>
+          <div style="font-size:0.8rem; color:var(--muted);">Visual Diagrams &bull; Explainer Clips &amp; Trusted HD Videos</div>
         </div>
       </div>
       <div class="ws-controls">
@@ -1197,8 +1168,7 @@
     <div class="ws-subbar">
       <div class="ws-tabs" role="tablist">
         <button type="button" class="ws-tab active" data-studio-nav="image">1. Visual Diagram Studio</button>
-        <button type="button" class="ws-tab" data-studio-nav="voice">2. Live Voice Tutor</button>
-        <button type="button" class="ws-tab" data-studio-nav="video">3. Video Generator &amp; Trusted Sources</button>
+        <button type="button" class="ws-tab" data-studio-nav="video">2. Video Generator &amp; Trusted Sources</button>
       </div>
     </div>
     <div class="ws-body">
@@ -2794,7 +2764,6 @@
       let studioDiagramStyle = "mindmap";
       let studioUploadedImg = null;
       let studioVoiceId = "Aoede";
-      let studioVoiceLog = [{ role: "model", text: "🎙️ Choose a voice (Aoede, Puck, Charon, or Kore), then speak or type to start a live oral drill!" }];
       let studioVideoCategory = "All";
       let studioActiveVideoId = "UuIEbpQms8o";
       let studioActiveListId = "";
@@ -2819,9 +2788,6 @@
       }
 
       function closeStudio() {
-        if (typeof teardownLiveVoiceSession === "function") {
-          teardownLiveVoiceSession({ closeSocket: true, reason: "Studio closed" });
-        }
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         if (studioClipTimer) { clearInterval(studioClipTimer); studioClipTimer = null; }
         document.getElementById("studioOverlay").classList.remove("open");
@@ -2833,11 +2799,7 @@
       document.getElementById("studioCloseBtn").addEventListener("click", closeStudio);
       document.querySelectorAll("[data-studio-nav]").forEach(btn => {
         btn.addEventListener("click", function () {
-          const nextTab = btn.getAttribute("data-studio-nav");
-          if (studioTab === "voice" && nextTab !== "voice" && typeof teardownLiveVoiceSession === "function") {
-            teardownLiveVoiceSession({ closeSocket: true, reason: "Switched studio tab" });
-          }
-          studioTab = nextTab;
+          studioTab = btn.getAttribute("data-studio-nav");
           renderStudio();
         });
       });
@@ -2852,12 +2814,12 @@
       });
 
       function renderStudio() {
+        if (studioTab !== "image" && studioTab !== "video") studioTab = "image";
         document.querySelectorAll("[data-studio-nav]").forEach(btn => {
           btn.classList.toggle("active", btn.getAttribute("data-studio-nav") === studioTab);
         });
         const container = document.getElementById("studioContent");
         if (studioTab === "image") renderImageStudio(container);
-        else if (studioTab === "voice") renderVoiceStudio(container);
         else renderVideoAndSourcesStudio(container);
       }
 
@@ -3457,514 +3419,9 @@
         });
       }
 
-      const LIVE_AUDIO_INPUT_RATE = 16000;
-      const LIVE_AUDIO_OUTPUT_RATE = 24000;
-      const LIVE_WS_MODEL = "models/gemini-4-live";
-      const LIVE_WS_ENDPOINT = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
-
-      const voiceRuntime = {
-        ws: null,
-        setupReady: false,
-        setupPromise: null,
-        manualClose: false,
-        reconnectAttempts: 0,
-        reconnectTimer: null,
-        micActive: false,
-        micStream: null,
-        inputAudioCtx: null,
-        inputSource: null,
-        inputProcessor: null,
-        inputSinkGain: null,
-        outputAudioCtx: null,
-        nextPlaybackTime: 0,
-        activeSources: new Set(),
-        playbackChain: Promise.resolve(),
-        speechRec: null,
-        mediaRecorder: null,
-        mediaRecorderCancel: false,
-        interimUserText: "",
-        streamingModelIdx: -1
-      };
-
-      function getConfiguredGeminiKey() {
-        const stored = localStorage.getItem(API_KEY_STORAGE);
-        if (stored && stored.trim()) return stored.trim();
-        if (typeof window.MASTER_AI_GEMINI_KEY === "string" && window.MASTER_AI_GEMINI_KEY.trim()) {
-          return window.MASTER_AI_GEMINI_KEY.trim();
-        }
-        if (window.__ENV__ && typeof window.__ENV__.GEMINI_API_KEY === "string" && window.__ENV__.GEMINI_API_KEY.trim()) {
-          return window.__ENV__.GEMINI_API_KEY.trim();
-        }
-        return "";
-      }
-
-      function uint8ToBase64(bytes) {
-        let binary = "";
-        const chunkSize = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunkSize) {
-          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-        }
-        return btoa(binary);
-      }
-
-      function downsampleFloat32ToInt16PCM(float32Samples, inputSampleRate, targetSampleRate) {
-        const inRate = Number(inputSampleRate) || targetSampleRate;
-        const outRate = Number(targetSampleRate) || LIVE_AUDIO_INPUT_RATE;
-        let outLength = float32Samples.length;
-        if (inRate !== outRate) {
-          outLength = Math.max(1, Math.floor((float32Samples.length * outRate) / inRate));
-        }
-        const buffer = new ArrayBuffer(outLength * 2);
-        const view = new DataView(buffer);
-        const ratio = inRate / outRate;
-        for (let i = 0; i < outLength; i++) {
-          let sample;
-          if (inRate === outRate) {
-            sample = float32Samples[i];
-          } else {
-            const srcPos = i * ratio;
-            const idx0 = Math.floor(srcPos);
-            const idx1 = Math.min(idx0 + 1, float32Samples.length - 1);
-            const frac = srcPos - idx0;
-            sample = float32Samples[idx0] * (1 - frac) + float32Samples[idx1] * frac;
-          }
-          const clamped = Math.max(-1, Math.min(1, sample));
-          const int16 = clamped < 0 ? Math.round(clamped * 0x8000) : Math.round(clamped * 0x7FFF);
-          view.setInt16(i * 2, int16, true);
-        }
-        return new Uint8Array(buffer);
-      }
-
-      function parsePcmSampleRate(mimeType) {
-        const match = /rate=(\d+)/i.exec(String(mimeType || ""));
-        if (match) {
-          const parsed = parseInt(match[1], 10);
-          if (Number.isFinite(parsed) && parsed >= 8000 && parsed <= 96000) return parsed;
-        }
-        return LIVE_AUDIO_OUTPUT_RATE;
-      }
-
-      async function ensureOutputAudioContext() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) {
-          throw new Error("Web Audio API (AudioContext) is not supported in this browser.");
-        }
-        if (!voiceRuntime.outputAudioCtx || voiceRuntime.outputAudioCtx.state === "closed") {
-          try {
-            voiceRuntime.outputAudioCtx = new AudioCtx({ sampleRate: LIVE_AUDIO_OUTPUT_RATE });
-          } catch (_) {
-            voiceRuntime.outputAudioCtx = new AudioCtx();
-          }
-          voiceRuntime.nextPlaybackTime = 0;
-        }
-        if (voiceRuntime.outputAudioCtx.state === "suspended") {
-          try {
-            await voiceRuntime.outputAudioCtx.resume();
-          } catch (err) {
-            console.error("[VoiceTutor] Failed to resume output AudioContext:", err);
-            throw err;
-          }
-        }
-        return voiceRuntime.outputAudioCtx;
-      }
-
-      function clearAudioPlaybackQueue() {
-        voiceRuntime.activeSources.forEach(src => {
-          try { src.onended = null; src.stop(); } catch (_) {}
-          try { src.disconnect(); } catch (_) {}
-        });
-        voiceRuntime.activeSources.clear();
-        voiceRuntime.nextPlaybackTime = 0;
-        voiceRuntime.playbackChain = Promise.resolve();
-        if (window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
-      }
-
-      function setVoiceUiState(statusText, isOrbActive) {
-        const orb = document.getElementById("voiceOrb");
-        const statusLbl = document.getElementById("voiceStatusLabel");
-        const micBtn = document.getElementById("startMicBtn");
-        if (orb && typeof isOrbActive === "boolean") {
-          orb.classList.toggle("active", isOrbActive);
-        }
-        if (statusLbl && typeof statusText === "string") {
-          statusLbl.textContent = statusText;
-        }
-        if (micBtn) {
-          micBtn.textContent = voiceRuntime.micActive ? "⏹️ Stop Mic" : "🎙️ Start Live Mic";
-          micBtn.classList.toggle("btn-primary", !voiceRuntime.micActive);
-          micBtn.classList.toggle("btn-soft", voiceRuntime.micActive);
-        }
-      }
-
-      function refreshVoiceLogDom() {
-        const logEl = document.getElementById("voiceChatLog");
-        if (!logEl) return;
-        let html = studioVoiceLog.map(m =>
-          '<div class="chat-msg ' + m.role + '">' + escHtml(m.text) + '</div>'
-        ).join("");
-        if (voiceRuntime.interimUserText) {
-          html += '<div class="chat-msg user" style="opacity:0.7;">' + escHtml(voiceRuntime.interimUserText) + ' …</div>';
-        }
-        logEl.innerHTML = html;
-        logEl.scrollTop = logEl.scrollHeight;
-      }
-
-      function enqueuePcmAudioChunk(base64Data, mimeType) {
-        voiceRuntime.playbackChain = voiceRuntime.playbackChain.then(async function () {
-          if (!base64Data) return;
-          let ctx;
-          try {
-            ctx = await ensureOutputAudioContext();
-          } catch (ctxErr) {
-            console.error("[VoiceTutor] Output AudioContext unavailable for playback:", ctxErr);
-            return;
-          }
-
-          let audioBuffer;
-          try {
-            const binaryStr = atob(base64Data);
-            const usableBytes = binaryStr.length - (binaryStr.length % 2);
-            if (usableBytes <= 0) {
-              throw new Error("Empty or odd-length PCM payload (" + binaryStr.length + " bytes).");
-            }
-            const bytes = new Uint8Array(usableBytes);
-            for (let i = 0; i < usableBytes; i++) {
-              bytes[i] = binaryStr.charCodeAt(i);
-            }
-            const sampleCount = usableBytes / 2;
-            const sampleRate = parsePcmSampleRate(mimeType);
-            const floatSamples = new Float32Array(sampleCount);
-            const view = new DataView(bytes.buffer);
-            for (let i = 0; i < sampleCount; i++) {
-              floatSamples[i] = view.getInt16(i * 2, true) / 32768;
-            }
-            audioBuffer = ctx.createBuffer(1, sampleCount, sampleRate);
-            audioBuffer.copyToChannel(floatSamples, 0);
-          } catch (decodeErr) {
-            console.error("[VoiceTutor] Audio decoding failure:", decodeErr, { mimeType: mimeType });
-            setVoiceUiState("Audio decode error (see console)", voiceRuntime.micActive);
-            return;
-          }
-
-          const now = ctx.currentTime;
-          if (voiceRuntime.nextPlaybackTime < now + 0.015) {
-            voiceRuntime.nextPlaybackTime = now + 0.015;
-          }
-          const source = ctx.createBufferSource();
-          source.buffer = audioBuffer;
-          source.connect(ctx.destination);
-          voiceRuntime.activeSources.add(source);
-          setVoiceUiState(studioVoiceId + " is speaking (24kHz PCM)...", true);
-          source.onended = function () {
-            voiceRuntime.activeSources.delete(source);
-            try { source.disconnect(); } catch (_) {}
-            if (voiceRuntime.activeSources.size === 0) {
-              setVoiceUiState(
-                voiceRuntime.micActive ? ("Listening (16kHz PCM) • Voice: " + studioVoiceId) : ("Ready • Voice: " + studioVoiceId),
-                voiceRuntime.micActive
-              );
-            }
-          };
-          source.start(voiceRuntime.nextPlaybackTime);
-          voiceRuntime.nextPlaybackTime += audioBuffer.duration;
-        }).catch(function (err) {
-          console.error("[VoiceTutor] Audio playback queue error:", err);
-        });
-        return voiceRuntime.playbackChain;
-      }
-
-      function stopMicCapture(opts) {
-        const sendEndSignal = !(opts && opts.skipEndSignal);
-        voiceRuntime.micActive = false;
-        if (voiceRuntime.mediaRecorder) {
-          if (opts && opts.cancelRecorder) voiceRuntime.mediaRecorderCancel = true;
-          try {
-            if (voiceRuntime.mediaRecorder.state === "recording") {
-              voiceRuntime.mediaRecorder.stop();
-            }
-          } catch (_) {}
-          voiceRuntime.mediaRecorder = null;
-        }
-        if (voiceRuntime.speechRec) {
-          try { voiceRuntime.speechRec.onresult = null; voiceRuntime.speechRec.onerror = null; voiceRuntime.speechRec.stop(); } catch (_) {}
-          voiceRuntime.speechRec = null;
-        }
-        if (voiceRuntime.inputProcessor) {
-          try { voiceRuntime.inputProcessor.disconnect(); } catch (_) {}
-          if ("onaudioprocess" in voiceRuntime.inputProcessor) voiceRuntime.inputProcessor.onaudioprocess = null;
-          voiceRuntime.inputProcessor = null;
-        }
-        if (voiceRuntime.inputSource) {
-          try { voiceRuntime.inputSource.disconnect(); } catch (_) {}
-          voiceRuntime.inputSource = null;
-        }
-        if (voiceRuntime.inputSinkGain) {
-          try { voiceRuntime.inputSinkGain.disconnect(); } catch (_) {}
-          voiceRuntime.inputSinkGain = null;
-        }
-        if (voiceRuntime.micStream) {
-          voiceRuntime.micStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
-          voiceRuntime.micStream = null;
-        }
-        if (voiceRuntime.inputAudioCtx) {
-          try { voiceRuntime.inputAudioCtx.close(); } catch (_) {}
-          voiceRuntime.inputAudioCtx = null;
-        }
-        if (sendEndSignal && voiceRuntime.ws && voiceRuntime.ws.readyState === WebSocket.OPEN && voiceRuntime.setupReady) {
-          try {
-            voiceRuntime.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
-          } catch (err) {
-            console.error("[VoiceTutor] Failed to send audioStreamEnd:", err);
-          }
-        }
-        setVoiceUiState(
-          voiceRuntime.activeSources.size > 0 ? (studioVoiceId + " is speaking...") : ("Ready • Voice: " + studioVoiceId),
-          voiceRuntime.activeSources.size > 0
-        );
-      }
-
-      function closeLiveVoiceSocket(reason) {
-        if (voiceRuntime.reconnectTimer) {
-          clearTimeout(voiceRuntime.reconnectTimer);
-          voiceRuntime.reconnectTimer = null;
-        }
-        voiceRuntime.manualClose = true;
-        voiceRuntime.setupReady = false;
-        voiceRuntime.setupPromise = null;
-        const ws = voiceRuntime.ws;
-        voiceRuntime.ws = null;
-        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
-          try { ws.close(1000, reason || "Client closed session"); } catch (_) {}
-        }
-      }
-
-      function teardownLiveVoiceSession(opts) {
-        stopMicCapture({ skipEndSignal: true, cancelRecorder: true });
-        clearAudioPlaybackQueue();
-        if (opts && opts.closeSocket) {
-          closeLiveVoiceSocket(opts.reason);
-        }
-        voiceRuntime.streamingModelIdx = -1;
-        voiceRuntime.interimUserText = "";
-      }
-
-      function handleLiveServerPayload(msg) {
-        if (msg.setupComplete) {
-          voiceRuntime.setupReady = true;
-          voiceRuntime.reconnectAttempts = 0;
-          setVoiceUiState(
-            voiceRuntime.micActive ? ("Live Connected (16kHz/24kHz) • " + studioVoiceId) : ("Live Ready • Voice: " + studioVoiceId),
-            voiceRuntime.micActive
-          );
-        }
-
-        if (msg.goAway) {
-          console.warn("[VoiceTutor] Gemini Live GoAway notice received:", msg.goAway);
-          if (voiceRuntime.micActive) {
-            setVoiceUiState("Refreshing live session...", true);
-            const topic = (document.getElementById("studioTopicInput") && document.getElementById("studioTopicInput").value.trim()) || "Active Recall";
-            closeLiveVoiceSocket("GoAway refresh");
-            connectLiveVoiceSocket(topic).catch(err => {
-              console.error("[VoiceTutor] Failed to refresh session after GoAway:", err);
-            });
-          }
-        }
-
-        const sc = msg.serverContent;
-        if (!sc) return;
-
-        if (sc.interrupted) {
-          clearAudioPlaybackQueue();
-          voiceRuntime.streamingModelIdx = -1;
-        }
-
-        if (sc.interimInputTranscription && sc.interimInputTranscription.text) {
-          voiceRuntime.interimUserText = sc.interimInputTranscription.text;
-          refreshVoiceLogDom();
-        }
-        if (sc.inputTranscription && sc.inputTranscription.text) {
-          voiceRuntime.interimUserText = "";
-          studioVoiceLog.push({ role: "user", text: sc.inputTranscription.text.trim() });
-          refreshVoiceLogDom();
-        }
-
-        if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {
-          sc.modelTurn.parts.forEach(part => {
-            if (part.inlineData && part.inlineData.data) {
-              enqueuePcmAudioChunk(part.inlineData.data, part.inlineData.mimeType || "audio/pcm;rate=24000");
-            } else if (part.text && !sc.outputTranscription) {
-              if (voiceRuntime.streamingModelIdx < 0) {
-                studioVoiceLog.push({ role: "model", text: "🔊 " + studioVoiceId + ": " + part.text });
-                voiceRuntime.streamingModelIdx = studioVoiceLog.length - 1;
-              } else {
-                studioVoiceLog[voiceRuntime.streamingModelIdx].text += part.text;
-              }
-              refreshVoiceLogDom();
-            }
-          });
-        }
-
-        if (sc.outputTranscription && sc.outputTranscription.text) {
-          if (voiceRuntime.streamingModelIdx < 0) {
-            studioVoiceLog.push({ role: "model", text: "🔊 " + studioVoiceId + ": " + sc.outputTranscription.text });
-            voiceRuntime.streamingModelIdx = studioVoiceLog.length - 1;
-          } else {
-            const cur = studioVoiceLog[voiceRuntime.streamingModelIdx].text;
-            const sep = cur.endsWith(" ") || sc.outputTranscription.text.startsWith(" ") ? "" : "";
-            studioVoiceLog[voiceRuntime.streamingModelIdx].text = cur + sep + sc.outputTranscription.text;
-          }
-          refreshVoiceLogDom();
-        }
-
-        if (sc.turnComplete) {
-          voiceRuntime.streamingModelIdx = -1;
-        }
-      }
-
-      function connectLiveVoiceSocket(topic) {
-        if (voiceRuntime.ws && voiceRuntime.ws.readyState === WebSocket.OPEN && voiceRuntime.setupReady) {
-          return Promise.resolve(voiceRuntime.ws);
-        }
-        if (voiceRuntime.setupPromise) {
-          return voiceRuntime.setupPromise;
-        }
-        const apiKey = getConfiguredGeminiKey();
-        if (!apiKey) {
-          return Promise.reject(new Error("No Gemini API key configured."));
-        }
-
-        voiceRuntime.manualClose = false;
-        voiceRuntime.setupReady = false;
-        setVoiceUiState("Connecting to Gemini Live (" + studioVoiceId + ")...", false);
-
-        voiceRuntime.setupPromise = new Promise(function (resolve, reject) {
-          let settled = false;
-          const wsUrl = LIVE_WS_ENDPOINT + "?key=" + encodeURIComponent(apiKey);
-          let ws;
-          try {
-            ws = new WebSocket(wsUrl);
-          } catch (err) {
-            console.error("[VoiceTutor] Failed to construct WebSocket:", err);
-            voiceRuntime.setupPromise = null;
-            reject(err);
-            return;
-          }
-          voiceRuntime.ws = ws;
-
-          const setupTimer = setTimeout(function () {
-            if (!settled) {
-              settled = true;
-              const timeoutErr = new Error("Timed out waiting for Gemini Live setupComplete.");
-              console.error("[VoiceTutor] Connection timeout:", timeoutErr);
-              closeLiveVoiceSocket("Setup timeout");
-              reject(timeoutErr);
-            }
-          }, 12000);
-
-          ws.onopen = function () {
-            const setupPayload = {
-              setup: {
-                model: LIVE_WS_MODEL,
-                generationConfig: {
-                  responseModalities: ["AUDIO"],
-                  speechConfig: {
-                    voiceConfig: {
-                      prebuiltVoiceConfig: { voiceName: studioVoiceId }
-                    }
-                  }
-                },
-                systemInstruction: {
-                  parts: [{
-                    text: "You are " + studioVoiceId + ", a live voice tutor in Master AI helping the learner with \"" + topic + "\". Speak clearly and concisely in 2-3 sentences, ending with a brief oral check question."
-                  }]
-                },
-                inputAudioTranscription: {},
-                outputAudioTranscription: {}
-              }
-            };
-            try {
-              ws.send(JSON.stringify(setupPayload));
-            } catch (sendErr) {
-              console.error("[VoiceTutor] Failed to send Live setup payload:", sendErr);
-            }
-          };
-
-          ws.onmessage = async function (event) {
-            let rawText = "";
-            try {
-              rawText = typeof event.data === "string"
-                ? event.data
-                : (event.data instanceof Blob ? await event.data.text() : String(event.data || ""));
-              const parsed = JSON.parse(rawText);
-              handleLiveServerPayload(parsed);
-              if (parsed.setupComplete && !settled) {
-                settled = true;
-                clearTimeout(setupTimer);
-                resolve(ws);
-              }
-            } catch (parseErr) {
-              console.error("[VoiceTutor] Failed to parse Live server message:", parseErr, rawText.slice(0, 200));
-            }
-          };
-
-          ws.onerror = function (err) {
-            console.error("[VoiceTutor] Live WebSocket error:", err);
-            if (!settled) {
-              settled = true;
-              clearTimeout(setupTimer);
-              voiceRuntime.setupPromise = null;
-              reject(new Error("Live WebSocket connection error."));
-            }
-          };
-
-          ws.onclose = function (ev) {
-            clearTimeout(setupTimer);
-            const wasSetupReady = voiceRuntime.setupReady;
-            voiceRuntime.setupReady = false;
-            voiceRuntime.setupPromise = null;
-            if (voiceRuntime.ws === ws) voiceRuntime.ws = null;
-
-            if (ev.code !== 1000) {
-              console.error("[VoiceTutor] Live WebSocket closed unexpectedly:", {
-                code: ev.code,
-                reason: ev.reason || "(no reason)",
-                wasClean: ev.wasClean
-              });
-            }
-
-            if (!settled) {
-              settled = true;
-              reject(new Error("Live session closed (" + ev.code + (ev.reason ? ": " + ev.reason : "") + ")"));
-              return;
-            }
-
-            if (!voiceRuntime.manualClose && wasSetupReady && voiceRuntime.micActive && voiceRuntime.reconnectAttempts < 2) {
-              voiceRuntime.reconnectAttempts++;
-              const delayMs = voiceRuntime.reconnectAttempts === 1 ? 1000 : 2500;
-              setVoiceUiState("Connection dropped (" + ev.code + ") — reconnecting...", true);
-              voiceRuntime.reconnectTimer = setTimeout(function () {
-                const curTopic = (document.getElementById("studioTopicInput") && document.getElementById("studioTopicInput").value.trim()) || topic;
-                connectLiveVoiceSocket(curTopic).catch(err => {
-                  console.error("[VoiceTutor] Reconnect attempt failed:", err);
-                  stopMicCapture({ skipEndSignal: true });
-                  setVoiceUiState("Live connection lost (" + ev.code + "). Tap Start Live Mic to retry.", false);
-                });
-              }, delayMs);
-            } else if (!voiceRuntime.manualClose && ev.code !== 1000) {
-              stopMicCapture({ skipEndSignal: true });
-              setVoiceUiState("Live connection closed (" + ev.code + (ev.reason ? ": " + ev.reason : "") + ")", false);
-            }
-          };
-        });
-
-        return voiceRuntime.setupPromise;
-      }
-
       function speakTextWithPersona(text, voiceId, onStart, onEnd) {
         if (!("speechSynthesis" in window)) {
-          console.error("[VoiceTutor] Browser SpeechSynthesis fallback is unavailable.");
+          console.error("[ExplainerAudio] Browser SpeechSynthesis is unavailable.");
           if (onEnd) onEnd();
           return;
         }
@@ -3983,356 +3440,10 @@
         utter.onstart = function () { if (onStart) onStart(); };
         utter.onend = function () { if (onEnd) onEnd(); };
         utter.onerror = function (ev) {
-          console.error("[VoiceTutor] SpeechSynthesis playback error:", ev && ev.error ? ev.error : ev);
+          console.error("[ExplainerAudio] SpeechSynthesis playback error:", ev && ev.error ? ev.error : ev);
           if (onEnd) onEnd();
         };
         window.speechSynthesis.speak(utter);
-      }
-
-      function renderVoiceStudio(container) {
-        const topic = document.getElementById("studioTopicInput").value.trim() || "Active Recall";
-        const hasKey = Boolean(getConfiguredGeminiKey());
-        const voiceButtons = LIVE_VOICES.map(v =>
-          '<button type="button" class="mode-pill' + (v.id === studioVoiceId ? ' active' : '') + '" data-voice-id="' + v.id + '">' +
-            escHtml(v.label) + ' <small style="opacity:0.8;">(' + escHtml(v.subtitle) + ')</small>' +
-          '</button>'
-        ).join("");
-
-        const logHtml = studioVoiceLog.map(m =>
-          '<div class="chat-msg ' + m.role + '">' + escHtml(m.text) + '</div>'
-        ).join("");
-
-        container.innerHTML =
-          '<div class="studio-panel">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
-              '<h3>Live Voice Tutor</h3>' +
-              '<span id="voiceLiveBadge" class="font-mono" style="font-size:0.74rem; color:var(--muted);">' +
-                (hasKey ? 'Live 16kHz/24kHz PCM Ready' : 'Standard Voice Mode (Add ⚙️ key for Live Gemini Audio)') +
-              '</span>' +
-            '</div>' +
-            '<p style="color:var(--muted); font-size:0.88rem; margin:6px 0 12px;">Practice oral explanations and Socratic voice drills. Pick a voice persona, use your microphone for real-time voice coaching, or type a prompt below.</p>' +
-            '<div class="mode-pills" style="margin-bottom:14px;">' + voiceButtons + '</div>' +
-            '<div class="voice-orb-wrap">' +
-              '<div class="voice-orb" id="voiceOrb">🎙️</div>' +
-              '<div id="voiceStatusLabel" class="font-mono" style="font-size:0.8rem; color:var(--muted);">Voice: ' + escHtml(studioVoiceId) + ' &bull; Topic: ' + escHtml(topic) + '</div>' +
-              '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
-                '<button type="button" class="btn btn-primary btn-sm" id="startMicBtn">🎙️ Start Live Mic</button>' +
-                '<button type="button" class="btn btn-outline btn-sm" id="stopVoiceBtn">Stop Audio</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="chat-log" id="voiceChatLog">' + logHtml + '</div>' +
-            '<form class="chat-form" id="voiceChatForm" style="margin-top:12px;">' +
-              '<input class="chat-input" id="voiceTextInput" placeholder="Ask or answer aloud on ' + escHtml(topic) + '..." required />' +
-              '<button class="btn btn-primary" type="submit">Send &amp; Speak</button>' +
-            '</form>' +
-          '</div>';
-
-        refreshVoiceLogDom();
-
-        container.querySelectorAll("[data-voice-id]").forEach(btn => {
-          btn.addEventListener("click", function () {
-            const nextVoice = btn.getAttribute("data-voice-id");
-            if (nextVoice === studioVoiceId) return;
-            studioVoiceId = nextVoice;
-            teardownLiveVoiceSession({ closeSocket: true, reason: "Voice persona changed" });
-            renderStudio();
-          });
-        });
-
-        document.getElementById("stopVoiceBtn").addEventListener("click", function () {
-          stopMicCapture({ cancelRecorder: true });
-          clearAudioPlaybackQueue();
-          setVoiceUiState("Audio stopped", false);
-        });
-
-        async function handleVoiceTurn(userText) {
-          const curTopic = document.getElementById("studioTopicInput").value.trim() || topic;
-          studioVoiceLog.push({ role: "user", text: userText });
-          refreshVoiceLogDom();
-
-          try {
-            await ensureOutputAudioContext();
-          } catch (ctxErr) {
-            console.error("[VoiceTutor] Unable to initialize/resume output AudioContext:", ctxErr);
-          }
-
-          const apiKey = getConfiguredGeminiKey();
-          if (apiKey) {
-            try {
-              const ws = await connectLiveVoiceSocket(curTopic);
-              if (ws && ws.readyState === WebSocket.OPEN) {
-                voiceRuntime.streamingModelIdx = -1;
-                ws.send(JSON.stringify({ realtimeInput: { text: userText } }));
-                setVoiceUiState("Waiting for " + studioVoiceId + " response...", true);
-                return;
-              }
-            } catch (liveErr) {
-              console.error("[VoiceTutor] Live WebSocket turn failed, falling back to text+TTS:", liveErr);
-            }
-          }
-
-          let replyText = "";
-          if (apiKey) {
-            const res = await callGeminiRaw(
-              "You are " + studioVoiceId + ", a live voice tutor in Master AI on topic \"" + curTopic + "\". Respond in 2-3 clear spoken sentences, ending with a short follow-up oral check question. User said: " + userText
-            );
-            if (res.ok) replyText = res.text;
-            else console.error("[VoiceTutor] Fallback Gemini REST turn failed:", res.error);
-          }
-          if (!replyText) {
-            replyText = "On " + curTopic + ", good point about " + userText + ". Now try explaining in one clean sentence why the core mechanism works and give one concrete example.";
-          }
-
-          studioVoiceLog.push({ role: "model", text: "🔊 " + studioVoiceId + ": " + replyText });
-          refreshVoiceLogDom();
-
-          speakTextWithPersona(
-            replyText,
-            studioVoiceId,
-            function () { setVoiceUiState(studioVoiceId + " is speaking...", true); },
-            function () { setVoiceUiState("Ready • Voice: " + studioVoiceId, false); }
-          );
-        }
-
-        async function startMicPipeline() {
-          if (voiceRuntime.micActive) {
-            stopMicCapture();
-            return;
-          }
-          const curTopic = document.getElementById("studioTopicInput").value.trim() || topic;
-
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            const err = new Error("navigator.mediaDevices.getUserMedia is not available (requires HTTPS or localhost).");
-            console.error("[VoiceTutor] Microphone capture unavailable:", err);
-            setVoiceUiState("Mic unavailable in this browser/context", false);
-            return;
-          }
-
-          try {
-            await ensureOutputAudioContext();
-          } catch (ctxErr) {
-            console.error("[VoiceTutor] Failed to resume output AudioContext on mic start:", ctxErr);
-          }
-
-          let stream;
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({
-              audio: {
-                channelCount: 1,
-                sampleRate: { ideal: LIVE_AUDIO_INPUT_RATE },
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true
-              }
-            });
-          } catch (permErr) {
-            console.error("[VoiceTutor] Microphone permission/getUserMedia denied or failed:", permErr.name, permErr.message, permErr);
-            setVoiceUiState("Mic error: " + (permErr.name === "NotAllowedError" ? "Microphone permission denied" : (permErr.message || "Unable to access microphone")), false);
-            return;
-          }
-
-          voiceRuntime.micStream = stream;
-          const apiKey = getConfiguredGeminiKey();
-          let liveConnErr = null;
-          if (apiKey) {
-            try {
-              await connectLiveVoiceSocket(curTopic);
-            } catch (connErr) {
-              liveConnErr = connErr;
-              console.error("[VoiceTutor] Could not connect Live WebSocket:", connErr);
-            }
-          }
-
-          const useLiveWsStreaming = Boolean(voiceRuntime.ws && voiceRuntime.ws.readyState === WebSocket.OPEN && voiceRuntime.setupReady);
-          if (useLiveWsStreaming) {
-            try {
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              const inCtx = new AudioCtx();
-              if (inCtx.state === "suspended") await inCtx.resume();
-              voiceRuntime.inputAudioCtx = inCtx;
-              const source = inCtx.createMediaStreamSource(stream);
-              voiceRuntime.inputSource = source;
-              const sinkGain = inCtx.createGain();
-              sinkGain.gain.value = 0;
-              voiceRuntime.inputSinkGain = sinkGain;
-
-              const sendPcmFrame = function (float32Frame) {
-                if (!voiceRuntime.micActive || !voiceRuntime.ws || voiceRuntime.ws.readyState !== WebSocket.OPEN || !voiceRuntime.setupReady) {
-                  return;
-                }
-                try {
-                  const pcmBytes = downsampleFloat32ToInt16PCM(float32Frame, inCtx.sampleRate, LIVE_AUDIO_INPUT_RATE);
-                  const b64 = uint8ToBase64(pcmBytes);
-                  voiceRuntime.ws.send(JSON.stringify({
-                    realtimeInput: {
-                      audio: { data: b64, mimeType: "audio/pcm;rate=" + LIVE_AUDIO_INPUT_RATE }
-                    }
-                  }));
-                } catch (streamErr) {
-                  console.error("[VoiceTutor] Failed streaming 16kHz PCM audio chunk:", streamErr);
-                }
-              };
-
-              if (inCtx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
-                try {
-                  const workletCode =
-                    "class PcmCaptureProcessor extends AudioWorkletProcessor {" +
-                    "  process(inputs) {" +
-                    "    const input = inputs && inputs[0] && inputs[0][0];" +
-                    "    if (input && input.length) this.port.postMessage(new Float32Array(input));" +
-                    "    return true;" +
-                    "  }" +
-                    "}" +
-                    "registerProcessor('pcm-capture-processor', PcmCaptureProcessor);";
-                  const blobUrl = URL.createObjectURL(new Blob([workletCode], { type: "application/javascript" }));
-                  await inCtx.audioWorklet.addModule(blobUrl);
-                  URL.revokeObjectURL(blobUrl);
-                  const workletNode = new AudioWorkletNode(inCtx, "pcm-capture-processor");
-                  workletNode.port.onmessage = function (ev) { sendPcmFrame(ev.data); };
-                  source.connect(workletNode);
-                  workletNode.connect(sinkGain);
-                  sinkGain.connect(inCtx.destination);
-                  voiceRuntime.inputProcessor = workletNode;
-                } catch (workletErr) {
-                  console.warn("[VoiceTutor] AudioWorklet unavailable, falling back to ScriptProcessorNode:", workletErr);
-                }
-              }
-
-              if (!voiceRuntime.inputProcessor) {
-                const proc = inCtx.createScriptProcessor(2048, 1, 1);
-                proc.onaudioprocess = function (ev) {
-                  sendPcmFrame(ev.inputBuffer.getChannelData(0));
-                };
-                source.connect(proc);
-                proc.connect(sinkGain);
-                sinkGain.connect(inCtx.destination);
-                voiceRuntime.inputProcessor = proc;
-              }
-
-              voiceRuntime.micActive = true;
-              setVoiceUiState("Listening (16kHz PCM from " + inCtx.sampleRate + "Hz) • " + studioVoiceId, true);
-              return;
-            } catch (audioErr) {
-              console.error("[VoiceTutor] Failed initializing input AudioContext capture:", audioErr);
-              stopMicCapture({ skipEndSignal: true });
-              setVoiceUiState("Audio capture failed (see console)", false);
-              return;
-            }
-          }
-
-          // If API key is configured but Live WebSocket failed, record audio clip via MediaRecorder and send to Gemini
-          if (apiKey) {
-            if (typeof MediaRecorder !== "undefined") {
-              try {
-                const chunks = [];
-                const recorder = new MediaRecorder(stream);
-                voiceRuntime.mediaRecorder = recorder;
-                voiceRuntime.mediaRecorderCancel = false;
-                recorder.ondataavailable = function (ev) {
-                  if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-                };
-                recorder.onstop = async function () {
-                  const cancelled = voiceRuntime.mediaRecorderCancel;
-                  voiceRuntime.mediaRecorderCancel = false;
-                  if (cancelled || !chunks.length) return;
-                  const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-                  const baseMime = (blob.type || "audio/webm").split(";")[0];
-                  try {
-                    const arrBuf = await blob.arrayBuffer();
-                    const b64 = uint8ToBase64(new Uint8Array(arrBuf));
-                    studioVoiceLog.push({ role: "user", text: "🎙️ [Voice message sent]" });
-                    refreshVoiceLogDom();
-                    setVoiceUiState("Thinking (" + studioVoiceId + ")...", true);
-                    const prompt = "You are " + studioVoiceId + ", a live voice tutor in Master AI on topic \"" + curTopic + "\". Listen to the learner's spoken audio and respond in 2-3 clear spoken sentences, ending with a brief follow-up oral check question.";
-                    const res = await callGeminiRaw(prompt, {
-                      contents: [{
-                        role: "user",
-                        parts: [
-                          { text: prompt },
-                          { inlineData: { mimeType: baseMime, data: b64 } }
-                        ]
-                      }]
-                    });
-                    const replyText = res.ok
-                      ? res.text
-                      : ("Could not process voice clip (" + (res.error || "API error") + "). Please try again or type below.");
-                    if (!res.ok) console.error("[VoiceTutor] Gemini audio clip turn failed:", res.error);
-                    studioVoiceLog.push({ role: "model", text: "🔊 " + studioVoiceId + ": " + replyText });
-                    refreshVoiceLogDom();
-                    speakTextWithPersona(
-                      replyText,
-                      studioVoiceId,
-                      function () { setVoiceUiState(studioVoiceId + " is speaking...", true); },
-                      function () { setVoiceUiState("Ready • Voice: " + studioVoiceId, false); }
-                    );
-                  } catch (clipErr) {
-                    console.error("[VoiceTutor] Failed processing recorded voice clip:", clipErr);
-                    setVoiceUiState("Voice clip processing failed (see console)", false);
-                  }
-                };
-                recorder.start();
-                voiceRuntime.micActive = true;
-                setVoiceUiState("Recording voice clip — tap Stop Mic to send to " + studioVoiceId, true);
-                return;
-              } catch (recInitErr) {
-                console.error("[VoiceTutor] MediaRecorder fallback failed:", recInitErr);
-              }
-            }
-            stopMicCapture({ skipEndSignal: true, cancelRecorder: true });
-            setVoiceUiState("Live voice unavailable (" + (liveConnErr ? liveConnErr.message : "connection error") + ")", false);
-            return;
-          }
-
-          // Fallback when no Gemini API key is configured
-          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (SpeechRec) {
-            voiceRuntime.micActive = true;
-            setVoiceUiState("Mic active (listening for speech)...", true);
-            const rec = new SpeechRec();
-            rec.lang = "en-US";
-            rec.interimResults = false;
-            voiceRuntime.speechRec = rec;
-            rec.onresult = function (ev) {
-              const transcript = ev.results[0][0].transcript;
-              stopMicCapture({ skipEndSignal: true });
-              handleVoiceTurn(transcript);
-            };
-            rec.onerror = function (ev) {
-              const errCode = ev && ev.error ? ev.error : "unknown";
-              stopMicCapture({ skipEndSignal: true });
-              if (errCode === "network" || errCode === "service-not-allowed") {
-                console.warn("[VoiceTutor] Browser SpeechRecognition cloud service unavailable (" + errCode + "); mic hardware is OK. Add a Gemini key in ⚙️ for live voice streaming.");
-                setVoiceUiState("Browser speech-to-text unavailable here — add Gemini key in ⚙️ or type below", false);
-              } else {
-                console.error("[VoiceTutor] SpeechRecognition error:", errCode, ev);
-                setVoiceUiState("Mic error: " + errCode, false);
-              }
-            };
-            rec.onend = function () {
-              if (voiceRuntime.micActive) stopMicCapture({ skipEndSignal: true });
-            };
-            try {
-              rec.start();
-            } catch (recStartErr) {
-              console.error("[VoiceTutor] Failed to start SpeechRecognition:", recStartErr);
-              stopMicCapture({ skipEndSignal: true });
-            }
-          } else {
-            stopMicCapture({ skipEndSignal: true });
-            setVoiceUiState("Mic verified! Add a Gemini key in ⚙️ for live audio or type below", false);
-          }
-        }
-
-        document.getElementById("startMicBtn").addEventListener("click", startMicPipeline);
-
-        document.getElementById("voiceChatForm").addEventListener("submit", function (e) {
-          e.preventDefault();
-          const inp = document.getElementById("voiceTextInput");
-          const val = inp.value.trim();
-          if (!val) return;
-          inp.value = "";
-          handleVoiceTurn(val);
-        });
       }
 
       function parseYouTubeUrlOrId(raw) {
