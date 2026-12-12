@@ -1,0 +1,49 @@
+{
+  "id": "./",
+  "name": "Master AI — Subject Mastery & Exam Companion",
+  "short_name": "Master AI",
+  "description": "Adaptive AI learning companion with prerequisite roadmaps, 7 teaching modes, progressive quizzes, and Multimodal Studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1B4D3E",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "25Q Any-Subject Exam",
+      "short_name": "25Q Exam",
+      "description": "Launch a timed 25-question exam on any subject",
+      "url": "./?action=exam25",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Visual Diagram Studio",
+      "short_name": "Diagram Studio",
+      "description": "Create 6-section mind maps and flowcharts",
+      "url": "./?action=studio",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

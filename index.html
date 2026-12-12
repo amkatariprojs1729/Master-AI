@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Master AI — Step-by-Step Subject Mastery &amp; Exam Companion</title>
   <meta name="description" content="Master AI is an adaptive AI learning and exam-preparation companion featuring prerequisite roadmaps, 7 teaching modes, smart spaced repetition, progressive quizzes, and Multimodal Studio." />
-  <link rel="icon" type="image/jpeg" href="app/src/main/res/drawable/master_ai_icon_1795940839271.jpg" />
+  <meta name="theme-color" content="#1B4D3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Master AI" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -749,6 +756,7 @@
       </nav>
 
       <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="installAppBtn" type="button" title="Install Master AI as an App">Install App</button>
         <button class="btn btn-soft btn-sm" id="navExam25Btn" type="button">25Q Exam</button>
         <button class="btn btn-outline btn-sm" id="myJourneysBtn" type="button">My Paths (<span id="savedCount">0</span>)</button>
         <button class="btn btn-primary btn-sm" id="openCustomBtn" type="button">+ Custom Subject</button>
@@ -1195,6 +1203,27 @@
         <button class="btn btn-outline btn-sm" type="button" id="clearKeyBtn">Clear Key</button>
         <button class="btn btn-soft btn-sm" type="button" id="testKeyBtn">Test Key</button>
         <button class="btn btn-primary btn-sm" type="button" id="saveKeyBtn">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div class="dialog-backdrop" id="installAppModal" role="dialog" aria-modal="true" aria-labelledby="installAppModalTitle">
+    <div class="dialog-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="installAppModalTitle">Install Master AI App</h3>
+        <button class="btn btn-outline btn-sm" id="closeInstallAppModal" type="button">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">
+        Add Master AI to your home screen or desktop to launch it full-screen like a native app with offline support.
+      </p>
+      <ul class="rule-list" style="margin-bottom:14px;">
+        <li><strong>Android (Chrome / Edge):</strong> Tap the browser menu (<strong>⋮</strong>) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon and choose <strong>Add to Home Screen</strong>.</li>
+        <li><strong>Windows / Mac (Chrome / Edge):</strong> Click the install icon in the address bar or open the browser menu &rarr; <strong>Install Master AI</strong>.</li>
+      </ul>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary btn-sm" type="button" id="okInstallAppBtn">Got it</button>
       </div>
     </div>
   </div>
@@ -3669,6 +3698,59 @@
       }
 
       updateSavedCount();
+
+      // PWA Installability, Service Worker & App Shortcuts
+      let deferredInstallPrompt = null;
+      const installAppBtn = document.getElementById("installAppBtn");
+      const isStandaloneMode = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandaloneMode && installAppBtn) {
+        installAppBtn.style.display = "none";
+      }
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installAppBtn) {
+          installAppBtn.style.display = "inline-flex";
+          installAppBtn.textContent = "Install App";
+        }
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredInstallPrompt = null;
+        if (installAppBtn) installAppBtn.style.display = "none";
+      });
+
+      if (installAppBtn) {
+        installAppBtn.addEventListener("click", async function () {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try {
+              await deferredInstallPrompt.userChoice;
+            } catch (_) {}
+            deferredInstallPrompt = null;
+          } else {
+            openDialog("installAppModal");
+          }
+        });
+      }
+      document.getElementById("closeInstallAppModal").addEventListener("click", () => closeDialog("installAppModal"));
+      document.getElementById("okInstallAppBtn").addEventListener("click", () => closeDialog("installAppModal"));
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function (err) {
+            console.warn("[PWA] Service worker registration failed:", err);
+          });
+        });
+      }
+
+      const launchAction = new URLSearchParams(window.location.search).get("action");
+      if (launchAction === "exam25") {
+        openDialog("exam25Modal");
+      } else if (launchAction === "studio") {
+        openStudio("image");
+      }
     })();
   </script>
 </body>
