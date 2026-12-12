@@ -3480,6 +3480,8 @@
         activeSources: new Set(),
         playbackChain: Promise.resolve(),
         speechRec: null,
+        mediaRecorder: null,
+        mediaRecorderCancel: false,
         interimUserText: "",
         streamingModelIdx: -1
       };
@@ -3676,6 +3678,15 @@
       function stopMicCapture(opts) {
         const sendEndSignal = !(opts && opts.skipEndSignal);
         voiceRuntime.micActive = false;
+        if (voiceRuntime.mediaRecorder) {
+          if (opts && opts.cancelRecorder) voiceRuntime.mediaRecorderCancel = true;
+          try {
+            if (voiceRuntime.mediaRecorder.state === "recording") {
+              voiceRuntime.mediaRecorder.stop();
+            }
+          } catch (_) {}
+          voiceRuntime.mediaRecorder = null;
+        }
         if (voiceRuntime.speechRec) {
           try { voiceRuntime.speechRec.onresult = null; voiceRuntime.speechRec.onerror = null; voiceRuntime.speechRec.stop(); } catch (_) {}
           voiceRuntime.speechRec = null;
@@ -3730,7 +3741,7 @@
       }
 
       function teardownLiveVoiceSession(opts) {
-        stopMicCapture({ skipEndSignal: true });
+        stopMicCapture({ skipEndSignal: true, cancelRecorder: true });
         clearAudioPlaybackQueue();
         if (opts && opts.closeSocket) {
           closeLiveVoiceSocket(opts.reason);
@@ -4029,7 +4040,7 @@
         });
 
         document.getElementById("stopVoiceBtn").addEventListener("click", function () {
-          stopMicCapture();
+          stopMicCapture({ cancelRecorder: true });
           clearAudioPlaybackQueue();
           setVoiceUiState("Audio stopped", false);
         });
@@ -4122,11 +4133,13 @@
 
           voiceRuntime.micStream = stream;
           const apiKey = getConfiguredGeminiKey();
+          let liveConnErr = null;
           if (apiKey) {
             try {
               await connectLiveVoiceSocket(curTopic);
             } catch (connErr) {
-              console.error("[VoiceTutor] Could not connect Live WebSocket; falling back to local speech recognition:", connErr);
+              liveConnErr = connErr;
+              console.error("[VoiceTutor] Could not connect Live WebSocket:", connErr);
             }
           }
 
@@ -4207,7 +4220,70 @@
             }
           }
 
-          // Fallback when no Gemini API key is configured or Live WS failed
+          // If API key is configured but Live WebSocket failed, record audio clip via MediaRecorder and send to Gemini
+          if (apiKey) {
+            if (typeof MediaRecorder !== "undefined") {
+              try {
+                const chunks = [];
+                const recorder = new MediaRecorder(stream);
+                voiceRuntime.mediaRecorder = recorder;
+                voiceRuntime.mediaRecorderCancel = false;
+                recorder.ondataavailable = function (ev) {
+                  if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+                };
+                recorder.onstop = async function () {
+                  const cancelled = voiceRuntime.mediaRecorderCancel;
+                  voiceRuntime.mediaRecorderCancel = false;
+                  if (cancelled || !chunks.length) return;
+                  const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+                  const baseMime = (blob.type || "audio/webm").split(";")[0];
+                  try {
+                    const arrBuf = await blob.arrayBuffer();
+                    const b64 = uint8ToBase64(new Uint8Array(arrBuf));
+                    studioVoiceLog.push({ role: "user", text: "🎙️ [Voice message sent]" });
+                    refreshVoiceLogDom();
+                    setVoiceUiState("Thinking (" + studioVoiceId + ")...", true);
+                    const prompt = "You are " + studioVoiceId + ", a live voice tutor in Master AI on topic \"" + curTopic + "\". Listen to the learner's spoken audio and respond in 2-3 clear spoken sentences, ending with a brief follow-up oral check question.";
+                    const res = await callGeminiRaw(prompt, {
+                      contents: [{
+                        role: "user",
+                        parts: [
+                          { text: prompt },
+                          { inlineData: { mimeType: baseMime, data: b64 } }
+                        ]
+                      }]
+                    });
+                    const replyText = res.ok
+                      ? res.text
+                      : ("Could not process voice clip (" + (res.error || "API error") + "). Please try again or type below.");
+                    if (!res.ok) console.error("[VoiceTutor] Gemini audio clip turn failed:", res.error);
+                    studioVoiceLog.push({ role: "model", text: "🔊 " + studioVoiceId + ": " + replyText });
+                    refreshVoiceLogDom();
+                    speakTextWithPersona(
+                      replyText,
+                      studioVoiceId,
+                      function () { setVoiceUiState(studioVoiceId + " is speaking...", true); },
+                      function () { setVoiceUiState("Ready • Voice: " + studioVoiceId, false); }
+                    );
+                  } catch (clipErr) {
+                    console.error("[VoiceTutor] Failed processing recorded voice clip:", clipErr);
+                    setVoiceUiState("Voice clip processing failed (see console)", false);
+                  }
+                };
+                recorder.start();
+                voiceRuntime.micActive = true;
+                setVoiceUiState("Recording voice clip — tap Stop Mic to send to " + studioVoiceId, true);
+                return;
+              } catch (recInitErr) {
+                console.error("[VoiceTutor] MediaRecorder fallback failed:", recInitErr);
+              }
+            }
+            stopMicCapture({ skipEndSignal: true, cancelRecorder: true });
+            setVoiceUiState("Live voice unavailable (" + (liveConnErr ? liveConnErr.message : "connection error") + ")", false);
+            return;
+          }
+
+          // Fallback when no Gemini API key is configured
           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (SpeechRec) {
             voiceRuntime.micActive = true;
@@ -4222,9 +4298,15 @@
               handleVoiceTurn(transcript);
             };
             rec.onerror = function (ev) {
-              console.error("[VoiceTutor] SpeechRecognition error:", ev && ev.error ? ev.error : ev);
+              const errCode = ev && ev.error ? ev.error : "unknown";
               stopMicCapture({ skipEndSignal: true });
-              setVoiceUiState("Mic error: " + (ev.error || "speech recognition failed"), false);
+              if (errCode === "network" || errCode === "service-not-allowed") {
+                console.warn("[VoiceTutor] Browser SpeechRecognition cloud service unavailable (" + errCode + "); mic hardware is OK. Add a Gemini key in ⚙️ for live voice streaming.");
+                setVoiceUiState("Browser speech-to-text unavailable here — add Gemini key in ⚙️ or type below", false);
+              } else {
+                console.error("[VoiceTutor] SpeechRecognition error:", errCode, ev);
+                setVoiceUiState("Mic error: " + errCode, false);
+              }
             };
             rec.onend = function () {
               if (voiceRuntime.micActive) stopMicCapture({ skipEndSignal: true });
@@ -4236,14 +4318,8 @@
               stopMicCapture({ skipEndSignal: true });
             }
           } else {
-            // Keep mic verified cleanly, then stop tracks and explain how to enable Live voice or type below
             stopMicCapture({ skipEndSignal: true });
-            setVoiceUiState(
-              apiKey
-                ? "Live connection unavailable — type below for fallback voice"
-                : "Mic verified! Add a Gemini key in ⚙️ for live audio or type below",
-              false
-            );
+            setVoiceUiState("Mic verified! Add a Gemini key in ⚙️ for live audio or type below", false);
           }
         }
 
