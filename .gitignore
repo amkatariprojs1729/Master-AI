@@ -1,4 +1,8 @@
 *.iml
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
 .gradle
 .kotlin
 /local.properties
