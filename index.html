@@ -562,9 +562,10 @@
     .chat-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
     .chat-content th, .chat-content td { border: 1px solid var(--outline); padding: 0.3em 0.55em; }
     .chat-content mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
-    .chat-form { display: flex; gap: 10px; }
+    .chat-form { display: flex; gap: 8px; align-items: center; }
     .chat-input {
       flex: 1;
+      min-width: 0;
       padding: 11px 16px;
       border-radius: 999px;
       border: 1px solid var(--outline);
@@ -572,6 +573,209 @@
       color: var(--ink);
       font-size: 0.92rem;
     }
+    .tutor-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tutor-engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tutor-engine-badge.offline {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+    .depth-switch {
+      display: inline-flex;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .depth-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .depth-switch button.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .tutor-subcontrols {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+    }
+    .notes-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .note-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .note-chip button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .chat-msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--outline-subtle);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .chat-msg-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .chat-action-btn {
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-action-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tutor-notice {
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+    }
+    .mic-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mic-btn.listening {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary);
+    }
+
+    /* Header Learner Sign-In Menu */
+    .auth-menu-wrap { position: relative; }
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 190px;
+    }
+    .auth-pill:hover { border-color: var(--primary); }
+    .auth-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .auth-dot.online { background: #1B9E68; box-shadow: 0 0 0 3px rgba(27, 158, 104, 0.2); }
+    .auth-pill-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .auth-role-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .auth-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 245px;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      padding: 8px;
+      z-index: 90;
+      display: none;
+    }
+    .auth-dropdown.open { display: block; }
+    .auth-dropdown-head {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--outline-subtle);
+      margin-bottom: 6px;
+    }
+    .auth-dropdown-item {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .auth-dropdown-item:hover { background: var(--surface-variant); color: var(--primary); }
+    .auth-dropdown-item.danger { color: var(--tertiary); }
 
     .routine-card {
       background: var(--surface);
@@ -790,7 +994,40 @@
         <button class="btn btn-soft btn-sm" id="navExam25Btn" type="button">25Q Exam</button>
         <button class="btn btn-outline btn-sm" id="myJourneysBtn" type="button">My Paths (<span id="savedCount">0</span>)</button>
         <button class="btn btn-primary btn-sm" id="openCustomBtn" type="button">+ Custom Subject</button>
-      <button class="theme-toggle" id="settingsBtn" type="button" aria-label="AI Backend Settings" title="AI Backend Settings">⚙️</button>
+        <div class="auth-menu-wrap" id="authMenuWrap">
+          <button class="auth-pill" id="authMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Learner Sign-In &amp; Access Options">
+            <span class="auth-dot" id="authStatusDot"></span>
+            <span class="auth-pill-label" id="authMenuLabel">Sign In</span>
+            <span class="auth-role-tag" id="authRoleTag" style="display:none;"></span>
+          </button>
+          <div class="auth-dropdown" id="authDropdown" role="menu">
+            <div class="auth-dropdown-head">
+              <div style="font-weight:700; font-size:0.9rem;" id="authDropName">Guest Mode</div>
+              <div style="font-size:0.76rem; color:var(--muted);" id="authDropMeta">Open workspace access</div>
+            </div>
+            <button type="button" class="auth-dropdown-item" id="authOpenModalBtn" role="menuitem">
+              <span id="authOpenModalLabel">Sign In / Learner Access</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" class="auth-dropdown-item" id="authGuestQuickBtn" role="menuitem">
+              <span>Quick Guest Pass</span>
+              <span>⚡</span>
+            </button>
+            <button type="button" class="auth-dropdown-item" id="authPathsShortcutBtn" role="menuitem">
+              <span>My Saved Paths</span>
+              <span>📚</span>
+            </button>
+            <button type="button" class="auth-dropdown-item" id="authSettingsShortcutBtn" role="menuitem">
+              <span>AI Backend &amp; PIN Lock</span>
+              <span>⚙️</span>
+            </button>
+            <button type="button" class="auth-dropdown-item danger" id="authSignOutBtn" role="menuitem" style="display:none;">
+              <span>Sign Out</span>
+              <span>↩</span>
+            </button>
+          </div>
+        </div>
+        <button class="theme-toggle" id="settingsBtn" type="button" aria-label="AI Backend Settings" title="AI Backend Settings">⚙️</button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark and light study theme" title="Switch Light / Pine Night theme">🌙</button>
       </div>
     </div>
@@ -1214,25 +1451,86 @@
     </div>
   </div>
 
+  <!-- Learner Sign-In & Access Modal -->
+  <div class="dialog-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="dialog-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="authModalTitle">Learner Sign-In &amp; Access</h3>
+        <button class="btn btn-outline btn-sm" id="closeAuthModal" type="button">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;" id="authModalDesc">
+        Personalize Sage Sol’s teaching level and keep your academic track saved on this device, or continue with a 1-click Guest Pass.
+      </p>
+      <form id="authForm">
+        <div class="form-field">
+          <label for="authNameInput">Learner Name</label>
+          <input class="form-input" id="authNameInput" type="text" placeholder="e.g. Aarav Sharma" maxlength="60" />
+        </div>
+        <div class="form-field">
+          <label for="authEmailInput">Email (Optional)</label>
+          <input class="form-input" id="authEmailInput" type="email" placeholder="you@example.com" maxlength="100" />
+        </div>
+        <div class="form-field">
+          <label for="authTrackSelect">Academic Track</label>
+          <select class="form-input" id="authTrackSelect">
+            <option value="High School (Class 9–12)">High School (Class 9–12)</option>
+            <option value="Undergraduate / B.Tech" selected>Undergraduate / B.Tech</option>
+            <option value="Postgraduate / M.Tech / MS">Postgraduate / M.Tech / MS</option>
+            <option value="Competitive Exam (GATE / JEE / SAT)">Competitive Exam (GATE / JEE / SAT)</option>
+            <option value="Working Professional">Working Professional</option>
+            <option value="Self-Paced Learner">Self-Paced Learner</option>
+          </select>
+        </div>
+        <div class="form-field" id="authPinField" style="display:none;">
+          <label for="authPinInput">Workspace Access PIN</label>
+          <input class="form-input" id="authPinInput" type="password" inputmode="numeric" placeholder="Enter workspace PIN to unlock" autocomplete="off" />
+        </div>
+        <div id="authStatusMsg" role="status" aria-live="polite" style="font-size:0.82rem; margin-bottom:12px; color:var(--tertiary);"></div>
+        <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" type="button" id="authGuestBtn">Continue as Guest</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" type="button" id="cancelAuthModal">Cancel</button>
+            <button class="btn btn-primary btn-sm" type="submit" id="authSubmitBtn">Activate Access</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- AI Backend Settings Modal -->
   <div class="dialog-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="dialog-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 id="settingsModalTitle">AI Tutor Connection</h3>
+        <h3 id="settingsModalTitle">AI Tutor &amp; Access Settings</h3>
         <button class="btn btn-outline btn-sm" id="closeSettingsModal" type="button">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-        Gemini credentials are kept on the Master AI server. Enter the backend URL configured by the site administrator; never paste an API key here.
+        Gemini credentials are kept on the Master AI server. Enter the deployed FastAPI backend URL for live Gemini responses; when unconfigured, Sage Sol automatically runs its built-in Adaptive Concept &amp; Exact Math Tutor.
       </p>
       <div class="form-field">
         <label for="apiBaseUrlInput">Backend API URL</label>
         <input class="form-input" id="apiBaseUrlInput" type="url" inputmode="url" placeholder="https://your-service.onrender.com" autocomplete="url" />
       </div>
       <div id="keyTestStatus" role="status" aria-live="polite" style="font-size:0.82rem; margin-bottom:12px; color:var(--muted);"></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-bottom:18px;">
         <button class="btn btn-outline btn-sm" type="button" id="clearApiUrlBtn">Reset URL</button>
         <button class="btn btn-soft btn-sm" type="button" id="testGeminiBtn">Test Connection</button>
         <button class="btn btn-primary btn-sm" type="button" id="saveApiUrlBtn">Save URL</button>
+      </div>
+      <div style="border-top:1px solid var(--outline-subtle); padding-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:0.9rem;">Workspace Access PIN Lock</strong>
+          <span class="font-mono" id="pinLockStatusBadge" style="font-size:0.74rem; color:var(--muted);">Open Access</span>
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label for="newPinInput">Set / Update Access PIN (min 4 characters)</label>
+          <input class="form-input" id="newPinInput" type="password" inputmode="numeric" placeholder="Optional PIN to lock Learner Access" autocomplete="new-password" />
+        </div>
+        <div id="pinSettingsStatus" role="status" aria-live="polite" style="font-size:0.8rem; margin-bottom:10px; color:var(--muted);"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" type="button" id="clearPinBtn">Clear PIN (Open Access)</button>
+          <button class="btn btn-soft btn-sm" type="button" id="savePinBtn">Enable PIN Lock</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1293,6 +1591,10 @@
       };
 
       const STORAGE_KEY = "master_ai_web_journeys_v1";
+      const AUTH_PROFILE_STORAGE = "master_ai_user_profile_v1";
+      const AUTH_PIN_HASH_STORAGE = "master_ai_pin_hash_v1";
+      const AUTH_SESSION_UNLOCK_KEY = "master_ai_pin_unlocked_v1";
+      const TUTOR_PREFS_STORAGE = "master_ai_tutor_prefs_v1";
       // Remove keys saved by older website versions. Gemini credentials must never remain in browser storage.
       localStorage.removeItem("master_ai_gemini_key");
       const API_BASE_STORAGE = "master_ai_api_base_url";
@@ -1304,6 +1606,81 @@
       let quizSession = null;
       let focusTimerSeconds = 1500;
       let focusInterval = null;
+      let tutorPrefs = (function () {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(TUTOR_PREFS_STORAGE) || "{}");
+          return { depth: parsed.depth === "concise" ? "concise" : "advanced" };
+        } catch (_) {
+          return { depth: "advanced" };
+        }
+      })();
+      let tutorAttachedNotes = [];
+      let tutorBusy = false;
+      let tutorNotice = "";
+      let speakingMsgIdx = -1;
+      let tutorRecognition = null;
+      let tutorMicListening = false;
+
+      function getAuthProfile() {
+        try {
+          const raw = localStorage.getItem(AUTH_PROFILE_STORAGE);
+          if (!raw) return null;
+          const p = JSON.parse(raw);
+          return p && typeof p.name === "string" && p.name.trim() ? p : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveAuthProfile(profile) {
+        if (profile && profile.name) localStorage.setItem(AUTH_PROFILE_STORAGE, JSON.stringify(profile));
+        else localStorage.removeItem(AUTH_PROFILE_STORAGE);
+        renderAuthNav();
+      }
+
+      function isPinLockEnabled() {
+        return Boolean(localStorage.getItem(AUTH_PIN_HASH_STORAGE));
+      }
+
+      function isPinSessionUnlocked() {
+        if (!isPinLockEnabled()) return true;
+        return sessionStorage.getItem(AUTH_SESSION_UNLOCK_KEY) === "1";
+      }
+
+      async function hashPinSha256(pin) {
+        const clean = String(pin || "").trim();
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode("master-ai:" + clean));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+        let h = 2166136261;
+        for (let i = 0; i < clean.length; i++) {
+          h ^= clean.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "fnv_" + (h >>> 0).toString(16);
+      }
+
+      function stripMarkdownForSpeech(text) {
+        return String(text || "")
+          .replace(/^🦉\s*Sage Sol(?:\s*\([^)]+\))?:\s*/i, "")
+          .replace(/```[\s\S]*?```/g, " code snippet ")
+          .replace(/`([^`]+)`/g, "$1")
+          .replace(/\*\*([^*]+)\*\*/g, "$1")
+          .replace(/\*([^*]+)\*/g, "$1")
+          .replace(/^#{1,6}\s+/gm, "")
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replace(/[*_~>#]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function stopTutorSpeech() {
+        speakingMsgIdx = -1;
+        if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
 
       function saveJourneys() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(journeys));
@@ -1589,6 +1966,7 @@
       }
 
       function closeWorkspace() {
+        stopTutorSpeech();
         overlay.classList.remove("open");
         document.body.classList.remove("modal-open");
         renderSkills();
@@ -1689,22 +2067,320 @@
         });
       }
 
+      function saveTutorPrefs() {
+        try { localStorage.setItem(TUTOR_PREFS_STORAGE, JSON.stringify(tutorPrefs)); } catch (_) {}
+      }
+
+      function evaluateSafeMathExpr(rawExpr) {
+        let expr = String(rawExpr || "").trim()
+          .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")
+          .replace(/π/g, "pi").replace(/√\s*\(/g, "sqrt(")
+          .replace(/√\s*(\d+(?:\.\d+)?)/g, "sqrt($1)")
+          .replace(/(\d+(?:\.\d+)?)\s*°/g, "($1*pi/180)");
+        if (!expr || expr.length > 220 || !/^[a-zA-Z0-9_+\-*/%^().!\s,]+$/.test(expr)) return null;
+        const tokens = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (/[0-9.]/.test(ch)) {
+            const start = i;
+            while (i < expr.length && /[0-9.]/.test(expr[i])) i++;
+            const v = Number(expr.slice(start, i));
+            if (!Number.isFinite(v)) return null;
+            tokens.push({ kind: "num", value: v });
+            continue;
+          }
+          if (/[a-zA-Z_]/.test(ch)) {
+            const start = i;
+            while (i < expr.length && /[a-zA-Z0-9_]/.test(expr[i])) i++;
+            tokens.push({ kind: "id", value: expr.slice(start, i).toLowerCase() });
+            continue;
+          }
+          if ("+-*/%^()!,".includes(ch)) {
+            tokens.push({ kind: "op", value: ch });
+            i++;
+            continue;
+          }
+          return null;
+        }
+        if (!tokens.length) return null;
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const isOp = v => peek() && peek().kind === "op" && peek().value === v;
+        function fact(n) {
+          if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error("range");
+          let r = 1;
+          for (let k = 2; k <= n; k++) r *= k;
+          return r;
+        }
+        function parseExpr() {
+          let val = parseTerm();
+          while (isOp("+") || isOp("-")) {
+            const op = tokens[pos++].value;
+            const rhs = parseTerm();
+            val = op === "+" ? val + rhs : val - rhs;
+          }
+          return val;
+        }
+        function parseTerm() {
+          let val = parsePow();
+          while (isOp("*") || isOp("/") || isOp("%")) {
+            const op = tokens[pos++].value;
+            const rhs = parsePow();
+            if (op === "*") val *= rhs;
+            else if (op === "/") { if (rhs === 0) throw new Error("div0"); val /= rhs; }
+            else val %= rhs;
+          }
+          return val;
+        }
+        function parsePow() {
+          const base = parseUnary();
+          if (isOp("^")) { pos++; return Math.pow(base, parsePow()); }
+          return base;
+        }
+        function parseUnary() {
+          if (isOp("+")) { pos++; return parseUnary(); }
+          if (isOp("-")) { pos++; return -parseUnary(); }
+          return parsePostfix();
+        }
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (isOp("!")) { pos++; val = fact(val); }
+          return val;
+        }
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error("eof");
+          if (tok.kind === "num") { pos++; return tok.value; }
+          if (tok.kind === "id") {
+            pos++;
+            if (tok.value === "pi") return Math.PI;
+            if (tok.value === "e") return Math.E;
+            if (tok.value === "tau") return Math.PI * 2;
+            if (tok.value === "phi") return (1 + Math.sqrt(5)) / 2;
+            if (!isOp("(")) throw new Error("fn");
+            pos++;
+            const args = [];
+            if (!isOp(")")) {
+              args.push(parseExpr());
+              while (isOp(",")) { pos++; args.push(parseExpr()); }
+            }
+            if (!isOp(")")) throw new Error("paren");
+            pos++;
+            const x = args[0];
+            if (args.length === 1) {
+              const unaryMap = {
+                sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, sin: Math.sin, cos: Math.cos,
+                tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
+                ln: Math.log, log10: Math.log10, log2: Math.log2, exp: Math.exp,
+                floor: Math.floor, ceil: Math.ceil, round: Math.round
+              };
+              if (tok.value === "log") return Math.log10(x);
+              if (unaryMap[tok.value]) return unaryMap[tok.value](x);
+            } else if (args.length === 2 && tok.value === "pow") {
+              return Math.pow(args[0], args[1]);
+            }
+            throw new Error("unknown");
+          }
+          if (isOp("(")) {
+            pos++;
+            const val = parseExpr();
+            if (!isOp(")")) throw new Error("rparen");
+            pos++;
+            return val;
+          }
+          throw new Error("tok");
+        }
+        try {
+          const res = parseExpr();
+          if (pos !== tokens.length || !Number.isFinite(res)) return null;
+          return res;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function solveMathLocally(question, trackLabel) {
+        const trimmed = String(question || "").trim();
+        const cleaned = trimmed.replace(/^(?:please\s+)?(?:solve|calculate|compute|evaluate|find|simplify|what\s+is)\s+/i, "").replace(/\?+$/g, "").trim();
+        const fmt = n => Math.abs(n) < 1e-12 ? "0" : String(Number(n.toFixed(6)));
+
+        // Percentage e.g. "15% of 240"
+        const pct = trimmed.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/i);
+        if (pct) {
+          const p = Number(pct[1]), total = Number(pct[2]), ans = (p / 100) * total;
+          return "### Exact Percentage Solution (" + trackLabel + ")\n1. Convert `" + p + "%` into decimal `" + fmt(p / 100) + "`.\n2. Multiply by `" + total + "`: **" + fmt(ans) + "**.";
+        }
+
+        // Prime factorization e.g. "prime factors of 360"
+        const primeM = trimmed.match(/\b(?:prime\s+factors?(?:\s+of)?|factorize)\s+(\d+)\b/i);
+        if (primeM) {
+          const orig = Number(primeM[1]);
+          if (Number.isInteger(orig) && orig >= 2 && orig <= 1e10) {
+            let rem = orig;
+            const counts = [];
+            for (let d = 2; d * d <= rem; d += d === 2 ? 1 : 2) {
+              let c = 0;
+              while (rem % d === 0) { rem /= d; c++; }
+              if (c) counts.push(c > 1 ? d + "^" + c : String(d));
+            }
+            if (rem > 1) counts.push(String(rem));
+            return "### Prime Factorization (" + trackLabel + ")\n- `" + orig + "` = **" + counts.join(" × ") + "**";
+          }
+        }
+
+        // Linear equation ax + b = c
+        const lin = cleaned.replace(/\s+/g, "").match(/^([+-]?\d*(?:\.\d+)?)x([+-]\d+(?:\.\d+)?)?=([+-]?\d+(?:\.\d+)?)$/i);
+        if (lin) {
+          const a = lin[1] === "" || lin[1] === "+" ? 1 : lin[1] === "-" ? -1 : Number(lin[1]);
+          const b = lin[2] ? Number(lin[2]) : 0;
+          const c = Number(lin[3]);
+          if (a !== 0 && Number.isFinite(b) && Number.isFinite(c)) {
+            const x = (c - b) / a;
+            return "### Linear Equation Step-by-Step (" + trackLabel + ")\n1. Isolate the `x` term: `" + a + "x = " + c + (b >= 0 ? " - " + b : " + " + Math.abs(b)) + " = " + fmt(c - b) + "`.\n2. Divide by `" + a + "`: **x = " + fmt(x) + "**.";
+          }
+        }
+
+        // Quadratic equation ax^2 + bx + c = 0
+        const quad = cleaned.replace(/\s+/g, "").match(/^([+-]?\d*(?:\.\d+)?)x\^2([+-]\d*(?:\.\d+)?)x([+-]\d+(?:\.\d+)?)?=0$/i);
+        if (quad) {
+          const coef = (s, defZero) => (!s && defZero) ? 0 : (s === "" || s === "+") ? 1 : (s === "-") ? -1 : Number(s);
+          const a = coef(quad[1], false), b = coef(quad[2], true), c = quad[3] ? Number(quad[3]) : 0;
+          if (a !== 0) {
+            const disc = b * b - 4 * a * c;
+            if (disc >= 0) {
+              const r1 = (-b + Math.sqrt(disc)) / (2 * a), r2 = (-b - Math.sqrt(disc)) / (2 * a);
+              return "### Quadratic Formula (" + trackLabel + ")\n1. Identify `a = " + a + "`, `b = " + b + "`, `c = " + c + "`.\n2. Discriminant `Δ = b² - 4ac = " + fmt(disc) + "`.\n3. Real roots: **x₁ = " + fmt(r1) + "**, **x₂ = " + fmt(r2) + "**.";
+            }
+            const real = fmt(-b / (2 * a)), imag = fmt(Math.sqrt(-disc) / (2 * a));
+            return "### Quadratic Formula (" + trackLabel + ")\n1. Discriminant `Δ = " + fmt(disc) + " < 0` (complex conjugate roots).\n2. **x = " + real + " ± " + imag + "i**.";
+          }
+        }
+
+        // Arithmetic & scientific expression
+        const val = evaluateSafeMathExpr(cleaned);
+        if (val !== null) {
+          return "### Exact Math Evaluation (" + trackLabel + ")\n- Expression: `" + cleaned + "`\n- Exact value: **" + fmt(val) + "**";
+        }
+        return null;
+      }
+
+      function buildAdaptiveConceptReply(journey, topic, modeObj, question, depth, notesText, profile) {
+        const track = (profile && profile.track) ? profile.track : "Self-Paced Learner";
+        const learnerPrefix = (profile && profile.name && !profile.isGuest) ? profile.name + ", " : "";
+        const solvedMath = solveMathLocally(question, track);
+        if (solvedMath) {
+          const prefix = "🦉 Sage Sol (" + modeObj.label + " • Exact Math Solver):\n";
+          return depth === "concise"
+            ? prefix + solvedMath
+            : prefix + solvedMath + "\n\n**Check Understanding:** Try modifying one coefficient or sign above and verify if your prediction matches the formula.";
+        }
+
+        const qLower = String(question || "").toLowerCase();
+        const objList = (topic.objectives || []).length ? topic.objectives : [topic.summary];
+        const prereqNote = (topic.prerequisiteTitles && topic.prerequisiteTitles.length)
+          ? "This builds directly on **" + topic.prerequisiteTitles[0] + "**."
+          : "This forms a core foundation in **" + journey.title + "**.";
+        const notesHint = notesText && notesText.trim()
+          ? "\n\n**From Your Attached Notes:** I incorporated `" + tutorAttachedNotes.map(n => n.name).join(", ") + "` (" + notesText.trim().slice(0, 220).replace(/\s+/g, " ") + (notesText.length > 220 ? "..." : "") + ")."
+          : "";
+
+        if (modeObj.id === "SOCRATIC") {
+          return [
+            "🦉 Sage Sol (" + modeObj.label + "):",
+            learnerPrefix + "Instead of jumping straight to the conclusion on **\"" + topic.title + "\"**, let's reason step by step (" + track + "):",
+            "",
+            "1. **Anchor Idea:** " + topic.summary,
+            "2. **First Checkpoint:** Which piece of **" + objList[0] + "** breaks if the main input or assumption doubles or turns negative?",
+            notesHint.trim(),
+            "",
+            "Reply with your reasoning in 1–2 sentences and I'll verify or refine it with you."
+          ].filter(Boolean).join("\n");
+        }
+
+        if (qLower.includes("mistake") || qLower.includes("trap") || qLower.includes("error")) {
+          return [
+            "🦉 Sage Sol (" + modeObj.label + "):",
+            "### Top 3 Mistakes Learners Make in " + topic.title,
+            "1. **Skipping Prerequisites:** Jumping into details without verifying **" + (topic.prerequisiteTitles[0] || "core definitions") + "**.",
+            "2. **Surface Memorization:** Copying a rule without checking why **" + objList[0] + "** holds under edge cases.",
+            "3. **No Recall Verification:** Reading worked answers passively instead of testing yourself on a fresh variation.",
+            depth === "concise" ? "" : "\n**Fix It Now:** Explain \"" + objList[0] + "\" in two plain sentences without looking back at your notes."
+          ].filter(Boolean).join("\n");
+        }
+
+        if (qLower.includes("quiz") || qLower.includes("question") || qLower.includes("test me")) {
+          return [
+            "🦉 Sage Sol (" + modeObj.label + "):",
+            "### Quick Recall Check — " + topic.title,
+            "**Challenge (" + track + "):** Explain in your own words how **" + objList[0] + "** works in practice, and name one situation where a naive approach would fail.",
+            "",
+            "*Tip:* Write your answer below (or open the **Knowledge Check** tab for graded no-spoiler MCQs)."
+          ].join("\n");
+        }
+
+        if (depth === "concise") {
+          return [
+            "🦉 Sage Sol (" + modeObj.label + "):",
+            "**Core Concept (" + topic.title + "):** " + topic.summary + " " + prereqNote,
+            "- **Priority Objective:** " + objList[0],
+            objList[1] ? "- **Applied Target:** " + objList[1] : "",
+            notesHint.trim(),
+            "",
+            "**Next Question:** Which step of **" + objList[0] + "** would you like a concrete worked example for?"
+          ].filter(Boolean).join("\n");
+        }
+
+        return [
+          "🦉 Sage Sol (" + modeObj.label + "):",
+          "### Step-by-Step Guide: " + topic.title + " (" + track + ")",
+          learnerPrefix + "let's break down your question (*\"" + question + "\"*) clearly:",
+          "",
+          "1. **Intuition & Foundation:** " + topic.summary + " " + prereqNote,
+          "2. **Key Mastery Targets:**\n   - " + objList.join("\n   - "),
+          "3. **Practical Application (" + modeObj.label + "):** " + modeObj.desc + " Focus on tracing an input step-by-step through **" + objList[0] + "** and checking boundary cases.",
+          "4. **Common Pitfall to Avoid:** Treating steps as isolated facts rather than checking why each assumption is required.",
+          notesHint.trim(),
+          "",
+          "**Guided Check:** Can you walk through how **" + objList[0] + "** applies to a simple example you choose?"
+        ].filter(Boolean).join("\n");
+      }
+
       function renderCoachTab(j, container) {
         const topic = j.topics[currentTopicIndex] || j.topics[0];
         const modeObj = TEACHING_MODES.find(m => m.id === activeTeachingMode) || TEACHING_MODES[1];
         const hasBackend = Boolean(getApiBaseUrl());
+        const profile = getAuthProfile();
 
         const pillsHtml = TEACHING_MODES.map(m =>
           '<button type="button" class="mode-pill' + (m.id === activeTeachingMode ? ' active' : '') + '" data-ws-mode="' + m.id + '">' + escHtml(m.label) + '</button>'
         ).join("");
 
-        const msgsHtml = j.chat.map(m => {
+        const topicOptsHtml = j.topics.map((t, idx) =>
+          '<option value="' + idx + '"' + (idx === currentTopicIndex ? ' selected' : '') + '>#' + (idx + 1) + ' ' + escHtml(t.title) + '</option>'
+        ).join("");
+
+        const notesHtml = tutorAttachedNotes.map((n, idx) =>
+          '<span class="note-chip"><span>📄 ' + escHtml(n.name) + ' (' + Math.ceil(n.content.length / 100) / 10 + ' KB)</span>' +
+          '<button type="button" data-remove-note="' + idx + '" aria-label="Remove note">×</button></span>'
+        ).join("");
+
+        const msgsHtml = j.chat.map((m, idx) => {
           const role = ["user", "model", "error"].includes(m.role) ? m.role : "model";
+          const isSpeaking = speakingMsgIdx === idx;
           const body = role === "model"
-            ? '<div class="chat-content">' + renderTutorMarkdown(m.text) + '</div>'
+            ? '<div class="chat-content">' + renderTutorMarkdown(m.text) + '</div>' +
+              '<div class="chat-msg-footer">' +
+                '<span>' + escHtml(m.engine || (hasBackend ? "Gemini Tutor" : "Adaptive Tutor")) + '</span>' +
+                '<div class="chat-msg-actions">' +
+                  '<button type="button" class="chat-action-btn" data-copy-msg="' + idx + '">Copy</button>' +
+                  '<button type="button" class="chat-action-btn" data-speak-msg="' + idx + '">' + (isSpeaking ? '⏹ Stop' : '🔊 Listen') + '</button>' +
+                '</div>' +
+              '</div>'
             : escHtml(m.text).replace(/\n/g, "<br>");
           return '<div class="chat-msg ' + role + '">' + body + '</div>';
-        }).join("");
+        }).join("") + (tutorBusy ? '<div class="chat-msg model"><em>🦉 Sage Sol is thinking...</em></div>' : "");
 
         if (window.MathJax && typeof window.MathJax.typesetClear === "function") {
           window.MathJax.typesetClear(Array.from(container.querySelectorAll(".chat-msg.model")));
@@ -1713,7 +2389,7 @@
           '<div class="tutor-box" style="margin-bottom:18px;">' +
             '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">' +
               '<div>' +
-                '<div class="section-kicker" style="margin-bottom:4px;">Active Milestone #' + (topic.index + 1) + '</div>' +
+                '<div class="section-kicker" style="margin-bottom:4px;">Active Milestone #' + (topic.index + 1) + (profile ? ' &bull; ' + escHtml(profile.name) + ' (' + escHtml(profile.track) + ')' : '') + '</div>' +
                 '<h3>' + escHtml(topic.title) + '</h3>' +
                 '<p style="margin:6px 0 0; font-size:0.9rem; color:var(--muted);">' + escHtml(topic.summary) + '</p>' +
               '</div>' +
@@ -1727,21 +2403,43 @@
             '</div>' +
           '</div>' +
           '<div class="tutor-box">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
-              '<strong>🦉 Sage Sol — ' + escHtml(modeObj.label) + '</strong>' +
-              '<span class="font-mono" style="font-size:0.74rem; color:var(--muted);">' + (hasBackend ? 'Gemini tutor backend configured' : 'AI backend not configured') + '</span>' +
+            '<div class="tutor-toolbar">' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                '<strong>🦉 Sage Sol — ' + escHtml(modeObj.label) + '</strong>' +
+                '<span class="tutor-engine-badge' + (hasBackend ? '' : ' offline') + '">' + (hasBackend ? '● Gemini Live Backend' : '● Adaptive Tutor + Exact Math') + '</span>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                '<div class="depth-switch" role="group" aria-label="Explanation depth">' +
+                  '<button type="button" data-depth="advanced" class="' + (tutorPrefs.depth === "advanced" ? "active" : "") + '">Advanced</button>' +
+                  '<button type="button" data-depth="concise" class="' + (tutorPrefs.depth === "concise" ? "active" : "") + '">Concise</button>' +
+                '</div>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="wsClearChatBtn">Clear Chat</button>' +
+              '</div>' +
             '</div>' +
+            '<div class="tutor-subcontrols">' +
+              '<label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600;">Topic:' +
+                '<select class="ws-select" id="wsTutorTopicSel">' + topicOptsHtml + '</select>' +
+              '</label>' +
+              '<div class="notes-bar">' +
+                '<input type="file" id="wsNotesInput" accept=".txt,.md,text/plain,text/markdown" multiple style="display:none;" />' +
+                '<button type="button" class="btn btn-outline btn-sm" id="wsAttachNotesBtn">+ Attach Notes (.txt/.md)</button>' +
+                notesHtml +
+              '</div>' +
+            '</div>' +
+            (tutorNotice ? '<div class="tutor-notice">' + escHtml(tutorNotice) + '</div>' : '') +
             '<div class="mode-pills">' + pillsHtml + '</div>' +
             '<div class="quick-prompts">' +
-              '<button type="button" class="quick-chip" data-qp="Explain this topic from scratch with an everyday analogy.">Explain simply</button>' +
-              '<button type="button" class="quick-chip" data-qp="Give me a concrete real-world example of this concept.">Real-world example</button>' +
-              '<button type="button" class="quick-chip" data-qp="What are the top 3 mistakes beginners make here?">Common mistakes</button>' +
-              '<button type="button" class="quick-chip" data-qp="Ask me one challenging check question without revealing the answer.">Quiz me</button>' +
+              '<button type="button" class="quick-chip" data-qp="Explain ' + escHtml(topic.title) + ' from scratch with an everyday analogy.">Explain simply</button>' +
+              '<button type="button" class="quick-chip" data-qp="Give me a concrete real-world example of ' + escHtml(topic.title) + '.">Real-world example</button>' +
+              '<button type="button" class="quick-chip" data-qp="What are the top 3 mistakes beginners make in ' + escHtml(topic.title) + '?">Common mistakes</button>' +
+              '<button type="button" class="quick-chip" data-qp="Ask me one challenging check question on ' + escHtml(topic.title) + ' without revealing the answer.">Quiz me</button>' +
+              '<button type="button" class="quick-chip" data-qp="Give me a step-by-step practice problem for ' + escHtml(topic.title) + '.">Practice problem</button>' +
             '</div>' +
             '<div class="chat-log" id="wsChatLog">' + msgsHtml + '</div>' +
             '<form class="chat-form" id="wsChatForm">' +
-              '<input class="chat-input" id="wsChatInput" placeholder="Ask Sage Sol about ' + escHtml(topic.title) + '..." required />' +
-              '<button class="btn btn-primary" type="submit">Ask</button>' +
+              '<input class="chat-input" id="wsChatInput" placeholder="Ask Sage Sol about ' + escHtml(topic.title) + ' or any math/concept question..." required />' +
+              '<button type="button" class="mic-btn' + (tutorMicListening ? ' listening' : '') + '" id="wsMicBtn" title="Voice dictation" aria-label="Voice dictation">' + (tutorMicListening ? '⏹' : '🎙️') + '</button>' +
+              '<button class="btn btn-primary" type="submit"' + (tutorBusy ? ' disabled' : '') + '>Ask</button>' +
             '</form>' +
           '</div>';
 
@@ -1767,17 +2465,164 @@
           });
         });
 
+        container.querySelectorAll("[data-depth]").forEach(btn => {
+          btn.addEventListener("click", function () {
+            tutorPrefs.depth = btn.getAttribute("data-depth") === "concise" ? "concise" : "advanced";
+            saveTutorPrefs();
+            renderWorkspace();
+          });
+        });
+
+        document.getElementById("wsTutorTopicSel").addEventListener("change", function (e) {
+          currentTopicIndex = parseInt(e.target.value, 10) || 0;
+          renderWorkspace();
+        });
+
+        document.getElementById("wsClearChatBtn").addEventListener("click", function () {
+          stopTutorSpeech();
+          tutorNotice = "";
+          j.chat = [{ role: "model", text: "🦉 Sage Sol: Chat reset! Ready to explore **" + topic.title + "** in **" + modeObj.label + "**.", engine: hasBackend ? "Gemini Tutor" : "Adaptive Tutor" }];
+          saveJourneys();
+          renderWorkspace();
+        });
+
+        const notesInput = document.getElementById("wsNotesInput");
+        document.getElementById("wsAttachNotesBtn").addEventListener("click", function () {
+          notesInput.click();
+        });
+        notesInput.addEventListener("change", async function () {
+          const files = Array.from(notesInput.files || []);
+          for (const file of files) {
+            if (file.size > 100 * 1024) {
+              tutorNotice = "Skipped \"" + file.name + "\" because note files are capped at 100 KB.";
+              continue;
+            }
+            const text = await file.text();
+            tutorAttachedNotes.push({ name: file.name, content: text.slice(0, 4000) });
+          }
+          notesInput.value = "";
+          renderWorkspace();
+        });
+
+        container.querySelectorAll("[data-remove-note]").forEach(btn => {
+          btn.addEventListener("click", function () {
+            const idx = parseInt(btn.getAttribute("data-remove-note"), 10);
+            tutorAttachedNotes.splice(idx, 1);
+            renderWorkspace();
+          });
+        });
+
+        container.querySelectorAll("[data-copy-msg]").forEach(btn => {
+          btn.addEventListener("click", async function () {
+            const idx = parseInt(btn.getAttribute("data-copy-msg"), 10);
+            const msg = j.chat[idx];
+            if (!msg) return;
+            try {
+              await navigator.clipboard.writeText(msg.text || "");
+              btn.textContent = "Copied ✓";
+              setTimeout(() => { if (btn.isConnected) btn.textContent = "Copy"; }, 1400);
+            } catch (_) {
+              btn.textContent = "Copy failed";
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-speak-msg]").forEach(btn => {
+          btn.addEventListener("click", function () {
+            const idx = parseInt(btn.getAttribute("data-speak-msg"), 10);
+            if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+              tutorNotice = "Read-aloud is not supported in this browser.";
+              renderWorkspace();
+              return;
+            }
+            if (speakingMsgIdx === idx) {
+              stopTutorSpeech();
+              renderWorkspace();
+              return;
+            }
+            stopTutorSpeech();
+            const msg = j.chat[idx];
+            if (!msg) return;
+            const cleanText = stripMarkdownForSpeech(msg.text);
+            if (!cleanText) return;
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.rate = 1.0;
+            utter.onend = () => { speakingMsgIdx = -1; if (currentJourneyId && currentTab === "coach") renderWorkspace(); };
+            utter.onerror = () => { speakingMsgIdx = -1; if (currentJourneyId && currentTab === "coach") renderWorkspace(); };
+            speakingMsgIdx = idx;
+            window.speechSynthesis.speak(utter);
+            renderWorkspace();
+          });
+        });
+
+        const micBtn = document.getElementById("wsMicBtn");
+        micBtn.addEventListener("click", function () {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            tutorNotice = "Voice dictation requires Chrome/Edge Web Speech support; please type your question instead.";
+            renderWorkspace();
+            return;
+          }
+          if (tutorMicListening && tutorRecognition) {
+            tutorMicListening = false;
+            try { tutorRecognition.stop(); } catch (_) {}
+            renderWorkspace();
+            return;
+          }
+          try {
+            tutorRecognition = new SpeechRec();
+            tutorRecognition.lang = "en-US";
+            tutorRecognition.interimResults = false;
+            tutorRecognition.maxAlternatives = 1;
+            tutorMicListening = true;
+            tutorNotice = "";
+            tutorRecognition.onresult = function (evt) {
+              const transcript = evt.results && evt.results[0] && evt.results[0][0] ? evt.results[0][0].transcript : "";
+              const inp = document.getElementById("wsChatInput");
+              if (inp && transcript) {
+                inp.value = (inp.value ? inp.value + " " : "") + transcript;
+                inp.focus();
+              }
+            };
+            tutorRecognition.onerror = function (evt) {
+              tutorMicListening = false;
+              const code = evt && evt.error ? evt.error : "unknown";
+              tutorNotice = code === "network"
+                ? "Browser speech dictation service is unreachable on this network; you can type your question normally."
+                : "Mic input stopped (" + code + "). Check microphone permission or type your question.";
+              renderWorkspace();
+            };
+            tutorRecognition.onend = function () {
+              tutorMicListening = false;
+              if (currentJourneyId && currentTab === "coach") renderWorkspace();
+            };
+            tutorRecognition.start();
+            renderWorkspace();
+          } catch (err) {
+            tutorMicListening = false;
+            tutorNotice = "Could not start voice dictation: " + (err && err.message ? err.message : "unknown error");
+            renderWorkspace();
+          }
+        });
+
         async function sendTutorMessage(q) {
+          if (tutorBusy) return;
+          tutorNotice = "";
+          stopTutorSpeech();
           j.chat.push({ role: "user", text: q });
           if (topic.masteryState === "NOT_STARTED") topic.masteryState = "LEARNING";
+          tutorBusy = true;
           saveJourneys();
           renderWorkspace();
 
           try {
-            const reply = await generateTutorReply(j, topic, modeObj, q);
-            j.chat.push({ role: "model", text: reply });
+            const result = await generateTutorReply(j, topic, modeObj, q);
+            j.chat.push({ role: "model", text: result.text, engine: result.engine });
+            if (result.fallbackNote) tutorNotice = result.fallbackNote;
           } catch (err) {
-            j.chat.push({ role: "error", text: "⚠ Sage Sol is unavailable right now. " + (err && err.message ? err.message : "Please check the AI backend connection and try again.") });
+            j.chat.push({ role: "error", text: "⚠ Sage Sol encountered an issue: " + (err && err.message ? err.message : "Please try again.") });
+          } finally {
+            tutorBusy = false;
           }
           saveJourneys();
           renderWorkspace();
@@ -1840,25 +2685,55 @@
       }
 
       async function generateTutorReply(journey, topic, modeObj, question) {
+        const notesText = tutorAttachedNotes.map(n => "[" + n.name + "]\n" + n.content).join("\n\n").slice(0, 3800);
+        const profile = getAuthProfile();
         const history = journey.chat.slice(0, -1)
           .filter(m => (m.role === "user" || m.role === "model") && m.text)
           .slice(-12)
           .map(m => ({ role: m.role, text: m.text }));
-        const data = await callAiApi("/api/tutor/chat", {
-          message: question,
-          history: history,
-          context: {
-            subject: journey.title,
-            goal: journey.goal,
-            topic: topic.title,
-            topic_summary: topic.summary,
-            objectives: topic.objectives,
-            teaching_mode: modeObj.label,
-            mode_description: modeObj.desc
+
+        if (getApiBaseUrl()) {
+          try {
+            const data = await callAiApi("/api/tutor/chat", {
+              message: question,
+              history: history,
+              context: {
+                subject: journey.title,
+                goal: journey.goal,
+                topic: topic.title,
+                topic_summary: topic.summary,
+                objectives: topic.objectives,
+                teaching_mode: modeObj.label,
+                mode_description: modeObj.desc,
+                depth: tutorPrefs.depth,
+                academic_level: (profile && profile.track) || journey.level || "",
+                notes: notesText
+              }
+            });
+            if (data && typeof data.response === "string" && data.response.trim()) {
+              return {
+                text: "🦉 Sage Sol (" + modeObj.label + "):\n" + data.response,
+                engine: "Gemini Live (" + (data.model || "backend") + ")",
+                fallbackNote: ""
+              };
+            }
+            throw new Error("The backend returned an empty tutor response.");
+          } catch (err) {
+            const fallback = buildAdaptiveConceptReply(journey, topic, modeObj, question, tutorPrefs.depth, notesText, profile);
+            return {
+              text: fallback,
+              engine: fallback.indexOf("Exact Math Solver") !== -1 ? "Exact Math Solver" : "Adaptive Concept Engine",
+              fallbackNote: "Live Gemini backend unreachable (" + (err && err.message ? err.message : "network error") + ") — answered with built-in Adaptive Tutor Engine."
+            };
           }
-        });
-        if (!data.response || typeof data.response !== "string") throw new Error("The backend returned an empty tutor response.");
-        return "🦉 Sage Sol (" + modeObj.label + "):\n" + data.response;
+        }
+
+        const localText = buildAdaptiveConceptReply(journey, topic, modeObj, question, tutorPrefs.depth, notesText, profile);
+        return {
+          text: localText,
+          engine: localText.indexOf("Exact Math Solver") !== -1 ? "Exact Math Solver" : "Adaptive Concept Engine",
+          fallbackNote: ""
+        };
       }
 
       function renderPracticeTab(j, container) {
@@ -2714,10 +3589,149 @@
         launchExam25(subj, diff, neg, mins, null);
       });
 
-      // Secure backend settings. Only the non-secret API URL is stored in this browser.
+      // Learner Sign-In & Access Controls (Name, Track, Guest Pass, Optional PIN Lock)
+      const authMenuBtn = document.getElementById("authMenuBtn");
+      const authDropdown = document.getElementById("authDropdown");
+      const authMenuWrap = document.getElementById("authMenuWrap");
+
+      function renderAuthNav() {
+        const profile = getAuthProfile();
+        const pinLocked = isPinLockEnabled() && !isPinSessionUnlocked();
+        const dot = document.getElementById("authStatusDot");
+        const label = document.getElementById("authMenuLabel");
+        const roleTag = document.getElementById("authRoleTag");
+        const dropName = document.getElementById("authDropName");
+        const dropMeta = document.getElementById("authDropMeta");
+        const openBtnLabel = document.getElementById("authOpenModalLabel");
+        const guestQuickBtn = document.getElementById("authGuestQuickBtn");
+        const signOutBtn = document.getElementById("authSignOutBtn");
+
+        if (profile && !pinLocked) {
+          dot.classList.add("online");
+          label.textContent = profile.name;
+          roleTag.style.display = "inline-block";
+          roleTag.textContent = profile.isGuest ? "GUEST" : "LEARNER";
+          dropName.textContent = profile.name + (profile.isGuest ? " (Guest)" : "");
+          dropMeta.textContent = profile.track + (profile.email ? " • " + profile.email : "");
+          openBtnLabel.textContent = "Switch Learner Account";
+          guestQuickBtn.style.display = profile.isGuest ? "none" : "flex";
+          signOutBtn.style.display = "flex";
+        } else {
+          dot.classList.remove("online");
+          label.textContent = pinLocked ? "Unlock Access" : "Sign In";
+          roleTag.style.display = "none";
+          dropName.textContent = pinLocked ? "PIN Lock Active" : "Guest / Open Access";
+          dropMeta.textContent = pinLocked ? "Enter workspace PIN to sign in" : "Sign in to save track & personalize AI Tutor";
+          openBtnLabel.textContent = pinLocked ? "Unlock & Sign In" : "Sign In / Learner Access";
+          guestQuickBtn.style.display = isPinLockEnabled() ? "none" : "flex";
+          signOutBtn.style.display = "none";
+        }
+      }
+
+      function openAuthModal() {
+        authDropdown.classList.remove("open");
+        authMenuBtn.setAttribute("aria-expanded", "false");
+        const profile = getAuthProfile();
+        document.getElementById("authNameInput").value = (profile && !profile.isGuest) ? profile.name : "";
+        document.getElementById("authEmailInput").value = (profile && profile.email) ? profile.email : "";
+        if (profile && profile.track) document.getElementById("authTrackSelect").value = profile.track;
+        const needPin = isPinLockEnabled() && !isPinSessionUnlocked();
+        document.getElementById("authPinField").style.display = needPin ? "flex" : "none";
+        document.getElementById("authPinInput").value = "";
+        document.getElementById("authGuestBtn").style.display = isPinLockEnabled() ? "none" : "inline-flex";
+        document.getElementById("authStatusMsg").textContent = needPin ? "Workspace PIN Lock is enabled on this device." : "";
+        openDialog("authModal");
+      }
+
+      authMenuBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isOpen = authDropdown.classList.toggle("open");
+        authMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+      document.addEventListener("click", function (e) {
+        if (!authMenuWrap.contains(e.target)) {
+          authDropdown.classList.remove("open");
+          authMenuBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.getElementById("authOpenModalBtn").addEventListener("click", openAuthModal);
+      document.getElementById("closeAuthModal").addEventListener("click", () => closeDialog("authModal"));
+      document.getElementById("cancelAuthModal").addEventListener("click", () => closeDialog("authModal"));
+
+      document.getElementById("authGuestQuickBtn").addEventListener("click", function () {
+        authDropdown.classList.remove("open");
+        if (isPinLockEnabled() && !isPinSessionUnlocked()) { openAuthModal(); return; }
+        saveAuthProfile({ name: "Guest Learner", email: "", track: "Self-Paced Learner", isGuest: true, updatedAt: Date.now() });
+        if (currentJourneyId && currentTab === "coach") renderWorkspace();
+      });
+
+      document.getElementById("authGuestBtn").addEventListener("click", function () {
+        if (isPinLockEnabled() && !isPinSessionUnlocked()) {
+          document.getElementById("authStatusMsg").textContent = "Guest Pass is disabled while Workspace PIN Lock is enabled.";
+          return;
+        }
+        saveAuthProfile({ name: "Guest Learner", email: "", track: document.getElementById("authTrackSelect").value || "Self-Paced Learner", isGuest: true, updatedAt: Date.now() });
+        closeDialog("authModal");
+        if (currentJourneyId && currentTab === "coach") renderWorkspace();
+      });
+
+      document.getElementById("authPathsShortcutBtn").addEventListener("click", function () {
+        authDropdown.classList.remove("open");
+        document.getElementById("myJourneysBtn").click();
+      });
+
+      document.getElementById("authSettingsShortcutBtn").addEventListener("click", function () {
+        authDropdown.classList.remove("open");
+        document.getElementById("settingsBtn").click();
+      });
+
+      document.getElementById("authSignOutBtn").addEventListener("click", function () {
+        authDropdown.classList.remove("open");
+        sessionStorage.removeItem(AUTH_SESSION_UNLOCK_KEY);
+        saveAuthProfile(null);
+        if (currentJourneyId && currentTab === "coach") renderWorkspace();
+      });
+
+      document.getElementById("authForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const name = document.getElementById("authNameInput").value.trim();
+        const email = document.getElementById("authEmailInput").value.trim();
+        const track = document.getElementById("authTrackSelect").value || "Undergraduate / B.Tech";
+        const statusEl = document.getElementById("authStatusMsg");
+        if (!name) {
+          statusEl.textContent = "Please enter your learner name or choose Continue as Guest.";
+          return;
+        }
+        if (isPinLockEnabled() && !isPinSessionUnlocked()) {
+          const pin = document.getElementById("authPinInput").value.trim();
+          const pinHash = await hashPinSha256(pin);
+          if (pinHash !== localStorage.getItem(AUTH_PIN_HASH_STORAGE)) {
+            statusEl.textContent = "Incorrect Workspace Access PIN.";
+            return;
+          }
+          sessionStorage.setItem(AUTH_SESSION_UNLOCK_KEY, "1");
+        }
+        saveAuthProfile({ name: name, email: email, track: track, isGuest: false, updatedAt: Date.now() });
+        closeDialog("authModal");
+        if (currentJourneyId && currentTab === "coach") renderWorkspace();
+      });
+
+      function refreshPinSettingsUi(msg) {
+        const badge = document.getElementById("pinLockStatusBadge");
+        const status = document.getElementById("pinSettingsStatus");
+        const enabled = isPinLockEnabled();
+        badge.textContent = enabled ? "PIN Lock Enabled" : "Open Access";
+        badge.style.color = enabled ? "var(--primary)" : "var(--muted)";
+        if (typeof msg === "string") status.textContent = msg;
+        else status.textContent = enabled ? "A Workspace Access PIN is active on this device." : "No PIN set; open learner & guest access enabled.";
+      }
+
+      // Secure backend settings & optional Workspace Access PIN lock.
       document.getElementById("settingsBtn").addEventListener("click", function () {
         document.getElementById("apiBaseUrlInput").value = localStorage.getItem(API_BASE_STORAGE) || window.MASTER_AI_API_BASE_URL || "";
-        document.getElementById("keyTestStatus").textContent = getApiBaseUrl() ? "Backend URL configured. Gemini credentials remain on the server." : "Set the deployed backend URL to enable live Gemini features.";
+        document.getElementById("keyTestStatus").textContent = getApiBaseUrl() ? "Backend URL configured. Gemini credentials remain on the server." : "Adaptive Concept & Exact Math Tutor active. Add a FastAPI backend URL above for live Gemini.";
+        document.getElementById("newPinInput").value = "";
+        refreshPinSettingsUi();
         openDialog("settingsModal");
       });
       document.getElementById("closeSettingsModal").addEventListener("click", () => closeDialog("settingsModal"));
@@ -2753,6 +3767,27 @@
         closeDialog("settingsModal");
         if (currentJourneyId) renderWorkspace();
       });
+      document.getElementById("savePinBtn").addEventListener("click", async function () {
+        const raw = document.getElementById("newPinInput").value.trim();
+        if (raw.length < 4) {
+          refreshPinSettingsUi("Enter at least 4 characters to enable Workspace PIN Lock.");
+          return;
+        }
+        const hash = await hashPinSha256(raw);
+        localStorage.setItem(AUTH_PIN_HASH_STORAGE, hash);
+        sessionStorage.setItem(AUTH_SESSION_UNLOCK_KEY, "1");
+        document.getElementById("newPinInput").value = "";
+        refreshPinSettingsUi("Workspace PIN Lock enabled and active for this device.");
+        renderAuthNav();
+      });
+      document.getElementById("clearPinBtn").addEventListener("click", function () {
+        localStorage.removeItem(AUTH_PIN_HASH_STORAGE);
+        sessionStorage.removeItem(AUTH_SESSION_UNLOCK_KEY);
+        document.getElementById("newPinInput").value = "";
+        refreshPinSettingsUi("PIN Lock cleared. Open Learner & Guest access restored.");
+        renderAuthNav();
+      });
+      renderAuthNav();
 
       // ============================================================
       // Multimodal Studio (Diagram Studio, Voice Tutor, Video & Trusted Sources)
