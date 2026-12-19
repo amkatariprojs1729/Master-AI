@@ -49,6 +49,9 @@ class TutorContext(BaseModel):
     objectives: list[str] = Field(default_factory=list, max_length=12)
     teaching_mode: str = Field(default="Deep-Learning Mode", max_length=100)
     mode_description: str = Field(default="", max_length=500)
+    depth: str = Field(default="advanced", max_length=40)
+    academic_level: str = Field(default="", max_length=100)
+    notes: str = Field(default="", max_length=4000)
 
 
 class TutorChatRequest(BaseModel):
@@ -184,12 +187,21 @@ def _tutor_system_instruction(context: TutorContext) -> str:
         "Revision Mode": "Use concise active recall, identify likely confusions, and finish with a quick retrieval question.",
         "Advanced Mode": "Assume strong foundations, explore edge cases, connect multiple concepts, and challenge the learner.",
     }.get(mode, context.mode_description.strip() or "Adapt the depth and pace to the learner's question.")
+    depth = (context.depth or "advanced").strip().lower()
+    depth_guidance = (
+        "Keep the explanation crisp, bulleted, and under ~180 words unless steps require more."
+        if depth == "concise"
+        else "Provide thorough step-by-step depth, intuition, worked examples, and edge cases."
+    )
+    notes_block = f"\nLearner study notes:\n{context.notes.strip()[:2500]}" if context.notes and context.notes.strip() else ""
     return (
         "You are Sage Sol, Master AI's warm, precise, adaptive learning tutor. "
         "Teach in clear steps from the learner's current level toward mastery. Give a useful example or practical application when it helps. "
         "Ask a short guided question when it will reveal understanding. Correct misconceptions explicitly and kindly. "
         "Use conversation history to answer follow-ups without restarting or repeating what was already explained. "
         "Do not claim certainty when the subject is ambiguous; ask a clarifying question.\n\n"
+        f"Learner academic track: {context.academic_level or 'not specified'}\n"
+        f"Response depth: {depth} ({depth_guidance})\n"
         f"Subject or journey: {context.subject or 'not specified'}\n"
         f"Learning goal: {context.goal or 'not specified'}\n"
         f"Active topic: {context.topic or 'not specified'}\n"
@@ -197,6 +209,7 @@ def _tutor_system_instruction(context: TutorContext) -> str:
         f"Learning objectives: {objectives or 'not specified'}\n"
         f"Teaching mode: {mode}\n"
         f"Mode guidance: {mode_guidance}"
+        f"{notes_block}"
     )[:MAX_CONTEXT_CHARS]
 
 
