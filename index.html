@@ -1459,7 +1459,7 @@
         <button class="btn btn-outline btn-sm" id="closeAuthModal" type="button">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;" id="authModalDesc">
-        Personalize Sage Sol’s teaching level and keep your academic track saved on this device, or continue with a 1-click Guest Pass.
+        Create or open your learner profile to enter courses and exams. Guest browsing stays available. Your profile details are saved in this browser.
       </p>
       <form id="authForm">
         <div class="form-field">
@@ -1467,8 +1467,8 @@
           <input class="form-input" id="authNameInput" type="text" placeholder="e.g. Aarav Sharma" maxlength="60" />
         </div>
         <div class="form-field">
-          <label for="authEmailInput">Email (Optional)</label>
-          <input class="form-input" id="authEmailInput" type="email" placeholder="you@example.com" maxlength="100" />
+          <label for="authEmailInput">Email</label>
+          <input class="form-input" id="authEmailInput" type="email" placeholder="you@example.com" maxlength="100" autocomplete="email" />
         </div>
         <div class="form-field">
           <label for="authTrackSelect">Academic Track</label>
@@ -1940,6 +1940,7 @@
       // Open Workspace
       const overlay = document.getElementById("workspaceOverlay");
       function openWorkspaceForJourney(journeyObj, initialTab, topicIdx) {
+        if (!requireLearnerSignIn("open a course")) return;
         if (!journeys[journeyObj.id]) {
           journeys[journeyObj.id] = journeyObj;
           saveJourneys();
@@ -2606,6 +2607,7 @@
         });
 
         async function sendTutorMessage(q) {
+          if (!requireLearnerSignIn("use Sage Sol")) return;
           if (tutorBusy) return;
           tutorNotice = "";
           stopTutorSpeech();
@@ -3098,6 +3100,7 @@
       }
 
       async function launchExam25(subject, difficulty, negRatio, minutes, topicsHint) {
+        if (!requireLearnerSignIn("start an exam")) return;
         const examOverlay = document.getElementById("exam25Overlay");
         const contentEl = document.getElementById("exam25Content");
         document.getElementById("exam25Title").textContent = subject + " — 25Q Exam";
@@ -3639,8 +3642,19 @@
         document.getElementById("authPinField").style.display = needPin ? "flex" : "none";
         document.getElementById("authPinInput").value = "";
         document.getElementById("authGuestBtn").style.display = isPinLockEnabled() ? "none" : "inline-flex";
-        document.getElementById("authStatusMsg").textContent = needPin ? "Workspace PIN Lock is enabled on this device." : "";
+        const statusEl = document.getElementById("authStatusMsg");
+        statusEl.textContent = needPin ? "Workspace PIN Lock is enabled on this device." : "";
+        if (!needPin && profile && profile.isGuest) statusEl.textContent = "A learner profile is required before opening courses and exams.";
         openDialog("authModal");
+      }
+
+      function requireLearnerSignIn(action) {
+        const profile = getAuthProfile();
+        if (profile && !profile.isGuest && (!isPinLockEnabled() || isPinSessionUnlocked())) return true;
+        openAuthModal();
+        const statusEl = document.getElementById("authStatusMsg");
+        statusEl.textContent = "Sign in with your learner profile to " + action + ". Guest browsing remains available.";
+        return false;
       }
 
       authMenuBtn.addEventListener("click", function (e) {
@@ -3698,8 +3712,8 @@
         const email = document.getElementById("authEmailInput").value.trim();
         const track = document.getElementById("authTrackSelect").value || "Undergraduate / B.Tech";
         const statusEl = document.getElementById("authStatusMsg");
-        if (!name) {
-          statusEl.textContent = "Please enter your learner name or choose Continue as Guest.";
+        if (!name || !email) {
+          statusEl.textContent = "Enter your learner name and email to continue, or use Guest browsing.";
           return;
         }
         if (isPinLockEnabled() && !isPinSessionUnlocked()) {
