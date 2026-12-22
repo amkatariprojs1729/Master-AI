@@ -12,6 +12,8 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-4-hydrogen
+      - key: GEMINI_IMAGE_MODEL
+        value: gemini-nano-banana-3
       - key: CORS_ORIGINS
         value: https://amkatariprojs1729.github.io

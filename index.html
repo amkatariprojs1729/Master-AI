@@ -776,6 +776,63 @@
     }
     .auth-dropdown-item:hover { background: var(--surface-variant); color: var(--primary); }
     .auth-dropdown-item.danger { color: var(--tertiary); }
+    .nb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .nb-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .nb-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .nb-stage {
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background-color: var(--surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .nb-stage.alpha-checker {
+      background-image:
+        linear-gradient(45deg, rgba(28, 36, 32, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(28, 36, 32, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(28, 36, 32, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(28, 36, 32, 0.08) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .nb-stage img {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+    }
+    .nb-prompt-preview {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--outline-subtle);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
     .routine-card {
       background: var(--surface);
@@ -1459,7 +1516,7 @@
         <button class="btn btn-outline btn-sm" id="closeAuthModal" type="button">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;" id="authModalDesc">
-        Create or open your learner profile to enter courses and exams. Guest browsing stays available. Your profile details are saved in this browser.
+        Personalize Sage Sol’s teaching level and keep your academic track saved on this device, or continue with a 1-click Guest Pass.
       </p>
       <form id="authForm">
         <div class="form-field">
@@ -1467,8 +1524,8 @@
           <input class="form-input" id="authNameInput" type="text" placeholder="e.g. Aarav Sharma" maxlength="60" />
         </div>
         <div class="form-field">
-          <label for="authEmailInput">Email</label>
-          <input class="form-input" id="authEmailInput" type="email" placeholder="you@example.com" maxlength="100" autocomplete="email" />
+          <label for="authEmailInput">Email (Optional)</label>
+          <input class="form-input" id="authEmailInput" type="email" placeholder="you@example.com" maxlength="100" />
         </div>
         <div class="form-field">
           <label for="authTrackSelect">Academic Track</label>
@@ -1505,7 +1562,7 @@
         <button class="btn btn-outline btn-sm" id="closeSettingsModal" type="button">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-        Gemini credentials are kept on the Master AI server. Enter the deployed FastAPI backend URL for live Gemini responses; when unconfigured, Sage Sol automatically runs its built-in Adaptive Concept &amp; Exact Math Tutor.
+        Gemini credentials are kept on the Master AI server. Enter the deployed FastAPI backend URL for live <strong>Gemini 4 Hydrogen</strong> tutoring and <strong>Nano Banana 3</strong> image generation; when unconfigured, Sage Sol automatically runs its built-in Adaptive Concept &amp; Exact Math Tutor.
       </p>
       <div class="form-field">
         <label for="apiBaseUrlInput">Backend API URL</label>
@@ -1609,9 +1666,13 @@
       let tutorPrefs = (function () {
         try {
           const parsed = JSON.parse(localStorage.getItem(TUTOR_PREFS_STORAGE) || "{}");
-          return { depth: parsed.depth === "concise" ? "concise" : "advanced" };
+          const validLevels = ["low", "medium", "high", "xhigh"];
+          return {
+            depth: parsed.depth === "concise" ? "concise" : "advanced",
+            thinkingLevel: validLevels.includes(parsed.thinkingLevel) ? parsed.thinkingLevel : "high"
+          };
         } catch (_) {
-          return { depth: "advanced" };
+          return { depth: "advanced", thinkingLevel: "high" };
         }
       })();
       let tutorAttachedNotes = [];
@@ -1940,7 +2001,6 @@
       // Open Workspace
       const overlay = document.getElementById("workspaceOverlay");
       function openWorkspaceForJourney(journeyObj, initialTab, topicIdx) {
-        if (!requireLearnerSignIn("open a course")) return;
         if (!journeys[journeyObj.id]) {
           journeys[journeyObj.id] = journeyObj;
           saveJourneys();
@@ -2407,13 +2467,19 @@
             '<div class="tutor-toolbar">' +
               '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
                 '<strong>🦉 Sage Sol — ' + escHtml(modeObj.label) + '</strong>' +
-                '<span class="tutor-engine-badge' + (hasBackend ? '' : ' offline') + '">' + (hasBackend ? '● Gemini Live Backend' : '● Adaptive Tutor + Exact Math') + '</span>' +
+                '<span class="tutor-engine-badge' + (hasBackend ? '' : ' offline') + '">' + (hasBackend ? '● Gemini 4 Hydrogen (Live)' : '● Adaptive Tutor + Exact Math') + '</span>' +
               '</div>' +
               '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
                 '<div class="depth-switch" role="group" aria-label="Explanation depth">' +
                   '<button type="button" data-depth="advanced" class="' + (tutorPrefs.depth === "advanced" ? "active" : "") + '">Advanced</button>' +
                   '<button type="button" data-depth="concise" class="' + (tutorPrefs.depth === "concise" ? "active" : "") + '">Concise</button>' +
                 '</div>' +
+                '<select class="ws-select" id="wsThinkingLevelSel" aria-label="Gemini 4 Hydrogen thinking level" title="Adaptable thinking level (Gemini 4 Hydrogen)">' +
+                  '<option value="low"' + (tutorPrefs.thinkingLevel === "low" ? " selected" : "") + '>Thinking: Low (Fast)</option>' +
+                  '<option value="medium"' + (tutorPrefs.thinkingLevel === "medium" ? " selected" : "") + '>Thinking: Medium</option>' +
+                  '<option value="high"' + (tutorPrefs.thinkingLevel === "high" ? " selected" : "") + '>Thinking: High</option>' +
+                  '<option value="xhigh"' + (tutorPrefs.thinkingLevel === "xhigh" ? " selected" : "") + '>Thinking: XHigh (Deep)</option>' +
+                '</select>' +
                 '<button type="button" class="btn btn-outline btn-sm" id="wsClearChatBtn">Clear Chat</button>' +
               '</div>' +
             '</div>' +
@@ -2472,6 +2538,11 @@
             saveTutorPrefs();
             renderWorkspace();
           });
+        });
+
+        document.getElementById("wsThinkingLevelSel").addEventListener("change", function (e) {
+          tutorPrefs.thinkingLevel = e.target.value || "high";
+          saveTutorPrefs();
         });
 
         document.getElementById("wsTutorTopicSel").addEventListener("change", function (e) {
@@ -2607,7 +2678,6 @@
         });
 
         async function sendTutorMessage(q) {
-          if (!requireLearnerSignIn("use Sage Sol")) return;
           if (tutorBusy) return;
           tutorNotice = "";
           stopTutorSpeech();
@@ -2708,6 +2778,7 @@
                 teaching_mode: modeObj.label,
                 mode_description: modeObj.desc,
                 depth: tutorPrefs.depth,
+                thinking_level: tutorPrefs.thinkingLevel || "high",
                 academic_level: (profile && profile.track) || journey.level || "",
                 notes: notesText
               }
@@ -2715,7 +2786,7 @@
             if (data && typeof data.response === "string" && data.response.trim()) {
               return {
                 text: "🦉 Sage Sol (" + modeObj.label + "):\n" + data.response,
-                engine: "Gemini Live (" + (data.model || "backend") + ")",
+                engine: "Gemini (" + (data.model || "gemini-4-hydrogen") + " • " + (data.thinking_level || tutorPrefs.thinkingLevel) + ")",
                 fallbackNote: ""
               };
             }
@@ -3100,7 +3171,6 @@
       }
 
       async function launchExam25(subject, difficulty, negRatio, minutes, topicsHint) {
-        if (!requireLearnerSignIn("start an exam")) return;
         const examOverlay = document.getElementById("exam25Overlay");
         const contentEl = document.getElementById("exam25Content");
         document.getElementById("exam25Title").textContent = subject + " — 25Q Exam";
@@ -3642,19 +3712,8 @@
         document.getElementById("authPinField").style.display = needPin ? "flex" : "none";
         document.getElementById("authPinInput").value = "";
         document.getElementById("authGuestBtn").style.display = isPinLockEnabled() ? "none" : "inline-flex";
-        const statusEl = document.getElementById("authStatusMsg");
-        statusEl.textContent = needPin ? "Workspace PIN Lock is enabled on this device." : "";
-        if (!needPin && profile && profile.isGuest) statusEl.textContent = "A learner profile is required before opening courses and exams.";
+        document.getElementById("authStatusMsg").textContent = needPin ? "Workspace PIN Lock is enabled on this device." : "";
         openDialog("authModal");
-      }
-
-      function requireLearnerSignIn(action) {
-        const profile = getAuthProfile();
-        if (profile && !profile.isGuest && (!isPinLockEnabled() || isPinSessionUnlocked())) return true;
-        openAuthModal();
-        const statusEl = document.getElementById("authStatusMsg");
-        statusEl.textContent = "Sign in with your learner profile to " + action + ". Guest browsing remains available.";
-        return false;
       }
 
       authMenuBtn.addEventListener("click", function (e) {
@@ -3712,8 +3771,8 @@
         const email = document.getElementById("authEmailInput").value.trim();
         const track = document.getElementById("authTrackSelect").value || "Undergraduate / B.Tech";
         const statusEl = document.getElementById("authStatusMsg");
-        if (!name || !email) {
-          statusEl.textContent = "Enter your learner name and email to continue, or use Guest browsing.";
+        if (!name) {
+          statusEl.textContent = "Please enter your learner name or choose Continue as Guest.";
           return;
         }
         if (isPinLockEnabled() && !isPinSessionUnlocked()) {
@@ -3946,6 +4005,15 @@
       let studioAspect = "1:1";
       let studioDiagramStyle = "mindmap";
       let studioUploadedImg = null;
+      let studioUploadedDataUrl = "";
+      let studioUploadedMime = "image/png";
+      let studioNbMode = "concept_illustration";
+      let studioNbResolution = "2K";
+      let studioNbAlpha = false;
+      let studioNbLayers = false;
+      let studioNbBrandPalette = true;
+      let studioNbEditInstruction = "";
+      let studioNbResult = null;
       let studioVoiceId = "Aoede";
       let studioVideoCategory = "All";
       let studioActiveVideoId = "UuIEbpQms8o";
@@ -4009,6 +4077,7 @@
       function getCanvasDims(ratio) {
         if (ratio === "16:9") return { w: 1600, h: 900 };
         if (ratio === "9:16") return { w: 960, h: 1600 };
+        if (ratio === "3:4") return { w: 1050, h: 1400 };
         return { w: 1400, h: 1050 };
       }
 
@@ -4468,14 +4537,38 @@
 
       let studioDiagramModel = null;
 
+      function buildHydrogenNanoBananaPromptSpec(topic) {
+        const cleanTopic = String(topic || "Study Concept").trim() || "Study Concept";
+        const modeDesc = {
+          concept_illustration: "Editorial-grade educational concept illustration explaining core mechanisms cleanly.",
+          transparent_cutout: "Isolated single-subject visual cutout on a pure native alpha transparent PNG background with crisp edges.",
+          layered_scene: "Layered composition cleanly separating editable background depth, isolated foreground focal subject, and crisp title/annotation zones.",
+          targeted_edit: "Targeted interactive visual edit preserving existing lighting, shadows, and camera perspective."
+        }[studioNbMode] || "High-clarity educational illustration.";
+        const lines = [
+          "[Planner: gemini-4-hydrogen -> Generator: gemini-nano-banana-3]",
+          "Subject: " + cleanTopic,
+          "Mode: " + modeDesc,
+          "Resolution & Ratio: " + studioNbResolution + " @ " + studioAspect,
+          "Alpha Transparency: " + (studioNbAlpha || studioNbMode === "transparent_cutout" ? "Native PNG alpha cutout (no background clutter)" : "Studio-lit backdrop with preserved shadows"),
+          "Layer Structure: " + (studioNbLayers || studioNbMode === "layered_scene" ? "Decompose into distinct background, foreground, and typography/callout zones" : "Unified cohesive scene"),
+          "Palette & Typography: " + (studioNbBrandPalette ? "Master AI brand palette (#1B4D3E pine, #C87D32 amber gold, #FAF6EE cream, #1C2420 ink) with clean Fraunces/Plus Jakarta Sans display legibility" : "Balanced natural study palette")
+        ];
+        if (studioNbEditInstruction.trim()) {
+          lines.push("Targeted Edit / Label Note: " + studioNbEditInstruction.trim());
+        }
+        return lines.join("\n");
+      }
+
       function renderImageStudio(container) {
         const defaultTopic = document.getElementById("studioTopicInput").value.trim() || "Linear Algebra";
         if (!studioDiagramModel || studioDiagramModel._topic !== defaultTopic) {
           studioDiagramModel = Object.assign({ _topic: defaultTopic }, buildComprehensiveDiagramModel(defaultTopic));
         }
 
+        const hasBackend = Boolean(getApiBaseUrl());
         container.innerHTML =
-          '<div class="studio-panel">' +
+          '<div class="studio-panel" style="margin-bottom:18px;">' +
             '<h3>Visual Diagram &amp; Image Studio</h3>' +
             '<p style="color:var(--muted); font-size:0.88rem; margin:6px 0 14px;">Generates a full 6-section Mind Map or Step-by-Step Flowchart covering the entire topic\'s important key points, mechanisms, applications &amp; pitfalls.</p>' +
             '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">' +
@@ -4485,16 +4578,18 @@
                 '<option value="flowchart"' + (studioDiagramStyle === "flowchart" ? " selected" : "") + '>Step-by-Step Flowchart (6 Stages)</option>' +
               '</select>' +
               '<select class="ws-select" id="imgAspectSelect">' +
-                '<option value="1:1"' + (studioAspect === "1:1" ? " selected" : "") + '>4:3 / Standard</option>' +
+                '<option value="1:1"' + (studioAspect === "1:1" ? " selected" : "") + '>1:1 / Standard</option>' +
                 '<option value="16:9"' + (studioAspect === "16:9" ? " selected" : "") + '>16:9 Wide</option>' +
                 '<option value="9:16"' + (studioAspect === "9:16" ? " selected" : "") + '>9:16 Tall</option>' +
+                '<option value="4:3"' + (studioAspect === "4:3" ? " selected" : "") + '>4:3 Slide</option>' +
+                '<option value="3:4"' + (studioAspect === "3:4" ? " selected" : "") + '>3:4 Portrait</option>' +
               '</select>' +
               '<button type="button" class="btn btn-primary btn-sm" id="genDiagramBtn">Generate Full Map</button>' +
             '</div>' +
             '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">' +
-              '<label class="btn btn-outline btn-sm" style="cursor:pointer;">Upload Background Image<input type="file" id="imgUploadInput" accept="image/*" style="display:none;" /></label>' +
+              '<label class="btn btn-outline btn-sm" style="cursor:pointer;">Upload Background / Edit Image<input type="file" id="imgUploadInput" accept="image/*" style="display:none;" /></label>' +
               (studioUploadedImg ? '<button type="button" class="btn btn-outline btn-sm" id="clearRefImgBtn">Remove Image</button>' : '') +
-              '<button type="button" class="btn btn-soft btn-sm" id="downloadDiagramBtn">Download PNG</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" id="downloadDiagramBtn">Download Map PNG</button>' +
               '<span id="imgStatusMsg" class="font-mono" style="font-size:0.76rem; color:var(--muted);">Showing 6 sections &bull; 18 key points</span>' +
             '</div>' +
             '<div class="canvas-stage" id="diagramStage"><canvas id="diagramCanvas"></canvas></div>' +
@@ -4510,10 +4605,103 @@
               '</div>' +
               '<button type="button" class="btn btn-primary btn-sm" id="applyCustomPointsBtn" style="margin-top:10px;">Apply Custom Points to Diagram</button>' +
             '</details>' +
+          '</div>' +
+          '<div class="studio-panel">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">' +
+              '<div>' +
+                '<div class="section-kicker" style="margin-bottom:4px;">Gemini 4 Hydrogen &rarr; Nano Banana 3 Pipeline</div>' +
+                '<h3 style="margin:0;">Visual Asset &amp; Interactive Edit Studio</h3>' +
+              '</div>' +
+              '<span class="tutor-engine-badge' + (hasBackend ? '' : ' offline') + '">' + (hasBackend ? '● gemini-4-hydrogen + gemini-nano-banana-3' : '● Configure Backend in ⚙️ for Live Render') + '</span>' +
+            '</div>' +
+            '<p style="color:var(--muted); font-size:0.86rem; margin:0 0 12px;">Plan prompts with <strong>Gemini 4 Hydrogen</strong> and dispatch visual generation, transparent PNG cutouts, layered scenes, or targeted edits to <strong>Nano Banana 3</strong> at 1K–8K.</p>' +
+            '<div class="nb-grid">' +
+              '<label style="display:flex; flex-direction:column; gap:5px; font-size:0.8rem; font-weight:600;">Asset Mode' +
+                '<select class="ws-select" id="nbModeSelect">' +
+                  '<option value="concept_illustration"' + (studioNbMode === "concept_illustration" ? " selected" : "") + '>Concept Illustration</option>' +
+                  '<option value="transparent_cutout"' + (studioNbMode === "transparent_cutout" ? " selected" : "") + '>Transparent PNG Cutout (Alpha)</option>' +
+                  '<option value="layered_scene"' + (studioNbMode === "layered_scene" ? " selected" : "") + '>Layered Scene (BG / FG / Text)</option>' +
+                  '<option value="targeted_edit"' + (studioNbMode === "targeted_edit" ? " selected" : "") + '>Targeted Edit on Uploaded Image</option>' +
+                '</select>' +
+              '</label>' +
+              '<label style="display:flex; flex-direction:column; gap:5px; font-size:0.8rem; font-weight:600;">Output Resolution' +
+                '<select class="ws-select" id="nbResolutionSelect">' +
+                  '<option value="1K"' + (studioNbResolution === "1K" ? " selected" : "") + '>1K (Fast Preview)</option>' +
+                  '<option value="2K"' + (studioNbResolution === "2K" ? " selected" : "") + '>2K (Balanced HD)</option>' +
+                  '<option value="4K"' + (studioNbResolution === "4K" ? " selected" : "") + '>4K (High Detail)</option>' +
+                  '<option value="8K"' + (studioNbResolution === "8K" ? " selected" : "") + '>8K (Ultra Print)</option>' +
+                '</select>' +
+              '</label>' +
+              '<label style="display:flex; flex-direction:column; gap:5px; font-size:0.8rem; font-weight:600; grid-column:1 / -1;">Targeted Edit / Brand Typography Instruction' +
+                '<input class="form-input" id="nbEditInstructionInput" value="' + escHtml(studioNbEditInstruction) + '" placeholder="e.g. Isolate the transformer block, add #1B4D3E pine labels and soft directional shadow" />' +
+              '</label>' +
+            '</div>' +
+            '<div class="nb-checks">' +
+              '<label><input type="checkbox" id="nbAlphaCheck"' + (studioNbAlpha ? ' checked' : '') + ' /> Alpha Transparency (Cutout)</label>' +
+              '<label><input type="checkbox" id="nbLayersCheck"' + (studioNbLayers ? ' checked' : '') + ' /> Decompose Layers (BG / FG / Text)</label>' +
+              '<label><input type="checkbox" id="nbBrandCheck"' + (studioNbBrandPalette ? ' checked' : '') + ' /> Brand Palette (#1B4D3E, #C87D32, #FAF6EE)</label>' +
+            '</div>' +
+            '<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" id="nbPlanPromptBtn">Preview Hydrogen Prompt</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" id="nbGenerateAssetBtn">Generate Visual Asset (Nano Banana 3)</button>' +
+              '<span id="nbAssetStatus" class="font-mono" style="font-size:0.76rem; color:var(--muted);">' + (studioUploadedDataUrl ? 'Reference image attached for targeted edits.' : 'Optional: upload an image above for targeted edits.') + '</span>' +
+            '</div>' +
+            '<div id="nbAssetOutput"></div>' +
           '</div>';
 
         const canvas = document.getElementById("diagramCanvas");
         const statusEl = document.getElementById("imgStatusMsg");
+        const nbStatusEl = document.getElementById("nbAssetStatus");
+        const nbOutputEl = document.getElementById("nbAssetOutput");
+
+        function renderNbOutput() {
+          if (!studioNbResult) {
+            nbOutputEl.innerHTML = "";
+            return;
+          }
+          const isAlpha = Boolean(studioNbAlpha || studioNbMode === "transparent_cutout");
+          let html = '<div class="nb-stage' + (isAlpha ? ' alpha-checker' : '') + '">';
+          if (studioNbResult.dataUrl) {
+            html += '<img src="' + escHtml(studioNbResult.dataUrl) + '" alt="Nano Banana 3 generated visual asset" />';
+            html += '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-soft btn-sm" id="nbApplyToDiagramBtn">Use as Diagram Background</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" id="nbDownloadAssetBtn">Download Asset PNG</button>' +
+            '</div>';
+          }
+          if (studioNbResult.caption) {
+            html += '<div style="font-size:0.84rem; color:var(--ink); width:100%;">' + escHtml(studioNbResult.caption) + '</div>';
+          }
+          if (studioNbResult.promptSpec) {
+            html += '<div class="nb-prompt-preview">' + escHtml(studioNbResult.promptSpec) + '</div>';
+          }
+          html += '</div>';
+          nbOutputEl.innerHTML = html;
+
+          const applyBtn = document.getElementById("nbApplyToDiagramBtn");
+          if (applyBtn && studioNbResult.dataUrl) {
+            applyBtn.addEventListener("click", function () {
+              const bg = new Image();
+              bg.onload = function () {
+                studioUploadedImg = bg;
+                studioUploadedDataUrl = studioNbResult.dataUrl;
+                studioUploadedMime = studioNbResult.mimeType || "image/png";
+                redraw();
+                statusEl.textContent = "Applied Nano Banana 3 asset as diagram background.";
+              };
+              bg.src = studioNbResult.dataUrl;
+            });
+          }
+          const dlAssetBtn = document.getElementById("nbDownloadAssetBtn");
+          if (dlAssetBtn && studioNbResult.dataUrl) {
+            dlAssetBtn.addEventListener("click", function () {
+              const a = document.createElement("a");
+              a.download = "master-ai-nano-banana-3.png";
+              a.href = studioNbResult.dataUrl;
+              a.click();
+            });
+          }
+        }
+        renderNbOutput();
 
         function redraw() {
           drawCanvasDiagram(canvas, studioDiagramModel, studioAspect, studioUploadedImg, studioDiagramStyle);
@@ -4532,10 +4720,92 @@
           redraw();
         });
 
+        document.getElementById("nbModeSelect").addEventListener("change", function (e) {
+          studioNbMode = e.target.value;
+          if (studioNbMode === "transparent_cutout") studioNbAlpha = true;
+          if (studioNbMode === "layered_scene") studioNbLayers = true;
+          renderStudio();
+        });
+        document.getElementById("nbResolutionSelect").addEventListener("change", function (e) {
+          studioNbResolution = e.target.value;
+        });
+        document.getElementById("nbAlphaCheck").addEventListener("change", function (e) {
+          studioNbAlpha = e.target.checked;
+        });
+        document.getElementById("nbLayersCheck").addEventListener("change", function (e) {
+          studioNbLayers = e.target.checked;
+        });
+        document.getElementById("nbBrandCheck").addEventListener("change", function (e) {
+          studioNbBrandPalette = e.target.checked;
+        });
+        document.getElementById("nbEditInstructionInput").addEventListener("input", function (e) {
+          studioNbEditInstruction = e.target.value;
+        });
+
+        document.getElementById("nbPlanPromptBtn").addEventListener("click", function () {
+          const topic = document.getElementById("imgPromptInput").value.trim() || defaultTopic;
+          studioNbResult = {
+            dataUrl: studioNbResult && studioNbResult.dataUrl ? studioNbResult.dataUrl : "",
+            mimeType: studioNbResult ? studioNbResult.mimeType : "image/png",
+            caption: "Hydrogen prompt specification prepared for Nano Banana 3 (" + studioNbResolution + ", " + studioAspect + ").",
+            promptSpec: buildHydrogenNanoBananaPromptSpec(topic)
+          };
+          nbStatusEl.textContent = "Prepared Hydrogen -> Nano Banana 3 prompt preview.";
+          renderNbOutput();
+        });
+
+        document.getElementById("nbGenerateAssetBtn").addEventListener("click", async function () {
+          const topic = document.getElementById("imgPromptInput").value.trim() || defaultTopic;
+          document.getElementById("studioTopicInput").value = topic;
+          if (studioNbMode === "targeted_edit" && !studioUploadedDataUrl) {
+            nbStatusEl.textContent = "Upload an image above first to run Targeted Edit mode.";
+            return;
+          }
+          if (!getApiBaseUrl()) {
+            studioNbResult = {
+              dataUrl: "",
+              mimeType: "image/png",
+              caption: "Configure your FastAPI backend URL in ⚙️ Settings (with GEMINI_API_KEY) to render live images with gemini-nano-banana-3. Your local 6-Section Mind Map / Flowchart generator above works offline anytime.",
+              promptSpec: buildHydrogenNanoBananaPromptSpec(topic)
+            };
+            nbStatusEl.textContent = "Backend URL not configured yet — showing Hydrogen prompt spec.";
+            renderNbOutput();
+            return;
+          }
+          nbStatusEl.textContent = "Planning with gemini-4-hydrogen & rendering via gemini-nano-banana-3 (" + studioNbResolution + ")...";
+          try {
+            const res = await callAiApi("/api/studio/image", {
+              topic: topic,
+              mode: studioNbMode,
+              aspect_ratio: studioAspect,
+              resolution: studioNbResolution,
+              alpha_transparency: Boolean(studioNbAlpha || studioNbMode === "transparent_cutout"),
+              decompose_layers: Boolean(studioNbLayers || studioNbMode === "layered_scene"),
+              enforce_brand_palette: Boolean(studioNbBrandPalette),
+              edit_instruction: studioNbEditInstruction.trim(),
+              reference_image_base64: studioUploadedDataUrl || "",
+              reference_mime_type: studioUploadedMime || "image/png"
+            });
+            const mime = res.mime_type || "image/png";
+            if (!res.image_base64) throw new Error("Backend did not return image data.");
+            studioNbResult = {
+              dataUrl: "data:" + mime + ";base64," + res.image_base64,
+              mimeType: mime,
+              caption: (res.caption ? res.caption + " • " : "") + "Rendered by " + (res.model || "gemini-nano-banana-3") + " (planned by " + (res.planner_model || "gemini-4-hydrogen") + ")",
+              promptSpec: res.refined_prompt || buildHydrogenNanoBananaPromptSpec(topic)
+            };
+            nbStatusEl.textContent = "Generated " + studioNbResolution + " asset via " + (res.model || "gemini-nano-banana-3") + ".";
+            renderNbOutput();
+          } catch (err) {
+            nbStatusEl.textContent = "Asset generation failed: " + (err && err.message ? err.message : "check backend");
+          }
+        });
+
         const clearImgBtn = document.getElementById("clearRefImgBtn");
         if (clearImgBtn) {
           clearImgBtn.addEventListener("click", function () {
             studioUploadedImg = null;
+            studioUploadedDataUrl = "";
             renderStudio();
           });
         }
@@ -4545,13 +4815,17 @@
           if (!file) return;
           const reader = new FileReader();
           reader.onload = function (ev) {
+            const dataUrl = String(ev.target.result || "");
             const img = new Image();
             img.onload = function () {
               studioUploadedImg = img;
-              statusEl.textContent = "Loaded background image: " + file.name;
+              studioUploadedDataUrl = dataUrl;
+              studioUploadedMime = ["image/png", "image/jpeg", "image/webp"].includes(file.type) ? file.type : "image/png";
+              statusEl.textContent = "Loaded background / reference image: " + file.name;
               redraw();
+              renderStudio();
             };
-            img.src = ev.target.result;
+            img.src = dataUrl;
           };
           reader.readAsDataURL(file);
         });
